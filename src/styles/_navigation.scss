@@ -1,0 +1,28 @@
+.progress {
+  --progress: 0;
+  position: fixed; z-index: var(--z-nav); top: 38%; left: max(.65rem, env(safe-area-inset-left));
+  width: 3px; height: 24%; border-radius: 3px; background: rgb(255 255 255 / 36%);
+  mix-blend-mode: difference; pointer-events: none;
+  span { display: block; height: 100%; background: white; transform: scaleY(var(--progress)); transform-origin: top; }
+}
+.pill {
+  position: fixed; z-index: var(--z-nav); bottom: calc(.9rem + env(safe-area-inset-bottom)); left: 50%;
+  transform: translateX(-50%); display: flex; width: max-content; max-width: calc(100% - 1rem);
+  padding: .25rem; border: 1px solid #63635e; border-radius: 2rem; background: #222320;
+  box-shadow: 0 3px 16px #0003; color: var(--color-light);
+  a { flex: 1 1 auto; padding: .52rem clamp(.47rem, 1.2vw, 1.25rem); text-align: center;
+    border-radius: inherit; font-size: clamp(.8rem, 1vw, .94rem); font-weight: 600; text-decoration: none; }
+  a[aria-current] { background: var(--color-paper); color: var(--color-charcoal); }
+  a:focus-visible { outline-offset: -3px; }
+}
+.skip { position: fixed; z-index: 20; top: 1rem; left: 1rem; transform: translateY(-200%);
+  padding: .5rem; background: var(--color-paper); color: var(--color-text); }
+.skip:focus { transform: none; }
+@media (max-width: 47.99rem) {
+  .progress { top: env(safe-area-inset-top); left: 0; width: 100%; height: 3px; border-radius: 0;
+    span { transform: scaleX(var(--progress)); transform-origin: left; } }
+}
+@media (forced-colors: active) {
+  .progress { mix-blend-mode: normal; background: Canvas; outline: 1px solid CanvasText; }
+  .progress span { background: Highlight; forced-color-adjust: none; }
+}

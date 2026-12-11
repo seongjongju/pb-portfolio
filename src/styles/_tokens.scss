@@ -1,0 +1,14 @@
+:root {
+  --color-charcoal: #151515;
+  --color-paper: #f5f4f0;
+  --color-text: #252525;
+  --color-light: #f8f8f8;
+  --color-accent: var(--color-charcoal);
+  --space: 0.5rem;
+  --gutter: clamp(1.5rem, 6vw, 6rem);
+  --reading-width: 64rem;
+  --font-body: system-ui, sans-serif;
+  --font-display: 'Archivo Black', var(--font-body);
+  --z-nav: 10;
+  --motion-short: 180ms;
+}
