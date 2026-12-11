@@ -15,28 +15,28 @@
 .hero__stage { position: relative; isolation: isolate; container-type: inline-size; padding-block: clamp(3rem, 6vw, 7rem); }
 .hero h1, .hero__next {
   position: relative; z-index: 2; font: 400 min(15.8cqw, 24rem)/.86 var(--font-display);
-  letter-spacing: -.088em; text-transform: uppercase; pointer-events: none;
+  letter-spacing: -.088em; text-transform: uppercase;
 }
-.hero h1 > span { display: block; width: fit-content; white-space: nowrap; }
-.hero__next { position: absolute; top: 50%; translate: 0 -50%; opacity: 0; visibility: hidden; }
+.hero__line { display: block; width: fit-content; white-space: nowrap; padding-right: .11em; }
+.hero__slot, .hero__reveal, .hero__ink { display: inline-block; vertical-align: top; }
+.hero__frame [data-revealing] .hero__line { overflow: hidden; }
+.hero__next { position: absolute; top: 50%; translate: 0 -50%; opacity: 0; visibility: hidden; pointer-events: none; }
 .hero[data-motion] .hero__next { visibility: visible; }
 .hero__dot { color: #a7b7bb; }
 .hero__footer { border-top: 1px solid #565653; padding-top: .8rem; }
-.hero__footer p span { margin-inline: .65rem; color: #a0a09a; }
+.hero__separator { margin-inline: .65rem; color: #a0a09a; }
 .hero__loading { position: absolute; bottom: 4.4rem; font-size: .85rem; }
 .glass {
-  position: absolute; z-index: 1; pointer-events: none; left: 43%; top: 50%; translate: 0 -55%;
-  width: 54%; aspect-ratio: 1.4;
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
   &::before {
-    content: ''; position: absolute; inset: 14% 12%;
-    border-radius: 32% 68% 48% 52% / 61% 36% 64% 39%; transform: rotate(-21deg);
-    background: radial-gradient(ellipse at 68% 69%, #10191d 10%, transparent 36%),
-      linear-gradient(135deg, #303f44 12%, #d1dddd 23%, #45565b 32%, #253136 52%, #9eafb2 74%, #273337);
-    box-shadow: inset 3px 4px 8px #e4eeee, inset -4px -6px 9px #839396;
+    content: ''; position: absolute; left: 56%; top: 49%; translate: -50% -50%;
+    width: min(38vw, 86vh); aspect-ratio: 1; border-radius: 50%;
+    border: 1px solid rgb(226 242 245 / .25);
+    box-shadow: inset 1px 2px 4px rgb(226 242 245 / .14);
   }
+  canvas { display: block; width: 100%; height: 100%; }
 }
-.hero[data-motion] .glass::before { visibility: hidden; }
-.glass__canvas, .glass canvas { display: block; width: 100%; height: 100%; }
+.hero[data-motion] .glass::before { display: none; }
 @media (min-width: 64rem) {
   .hero__stage { padding-block: clamp(1rem, 6vh, 7rem); }
   .hero h1, .hero__next { font-size: min(15.8cqw, 23vh, 24rem); }
@@ -49,5 +49,5 @@
   .hero__frame { min-height: max(34rem, 92svh); padding-top: max(1.25rem, env(safe-area-inset-top)); }
   .hero__stage { padding-top: 6rem; }
   .hero h1 { line-height: .91; }
-  .glass { top: 12%; left: 42%; translate: 0; width: 56%; }
+  .glass::before { left: 62%; width: 48vw; }
 }

@@ -1,12 +1,17 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Route, Routes, useLocation, useNavigationType } from 'react-router'
 import HomePage from './pages/HomePage'
 import ProjectPage from './pages/ProjectPage'
+import { mountPointerText } from './lib/pointerText'
 
 export default function App() {
   const { pathname, hash, key } = useLocation()
   const navigation = useNavigationType()
   const previous = useRef('')
+  useEffect(() => {
+    const root = document.getElementById('root')
+    if (root) return mountPointerText(root)
+  }, [pathname])
   useLayoutEffect(() => {
     const lastPath = previous.current
     previous.current = pathname

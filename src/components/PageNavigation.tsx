@@ -1,3 +1,4 @@
+import PointerText from './PointerText'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 
@@ -47,7 +48,7 @@ export default function PageNavigation() {
       <span />
     </div>
     <nav className="pill" aria-label="메인 섹션">{sections.map(([id, label]) =>
-      <Link key={id} to={`/#${id}`} lang="en" aria-current={current === id ? 'location' : undefined}>{label}</Link>
+      <Link key={id} to={`/#${id}`} lang="en" aria-current={current === id ? 'location' : undefined}><PointerText>{label}</PointerText></Link>
     )}</nav>
   </>
 }

@@ -1,120 +1,82 @@
 import {
-  Color, IcosahedronGeometry, Mesh, OrthographicCamera, Scene, ShaderMaterial,
-  Vector3, WebGLRenderer,
+  Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderer,
 } from 'three'
+import { createHeroBackdrop } from './heroBackdrop'
 
-// Stretch and bend a closed surface. Sample its tangents so shared points keep
-// smooth normals across the original icosahedron's triangle boundaries.
-function surface(n: Vector3, out: Vector3) {
-  const { x, y, z } = n
-  const radius = 1 + .19 * Math.sin(3.1 * x + 2.7 * y - z)
-    + .13 * Math.cos(3.7 * y + 2.4 * z) - .10 * Math.cos(4.1 * x - 2.3 * z)
-  return out.set(
-    x * radius * 1.24 + .24 * y * y - .15 * z,
-    y * radius * .86 + .32 * Math.sin(2.5 * x) + .10 * z * x,
-    z * radius * .76 + .18 * x * y,
-  )
-}
-
-function makeGeometry() {
-  const geometry = new IcosahedronGeometry(1, 24)
-  const positions = geometry.getAttribute('position')
-  const normals = geometry.getAttribute('normal')
-  const n = new Vector3(), p = new Vector3(), u = new Vector3(), v = new Vector3()
-  const sample = new Vector3()
-  for (let i = 0; i < positions.count; i++) {
-    n.fromBufferAttribute(positions, i).normalize()
-    surface(n, p)
-    u.set(0, 1, 0)
-    if (Math.abs(n.y) > .9) u.set(1, 0, 0)
-    u.cross(n).normalize()
-    v.crossVectors(n, u)
-    surface(sample.copy(n).addScaledVector(u, .001).normalize(), u).sub(p)
-    surface(sample.copy(n).addScaledVector(v, .001).normalize(), v).sub(p)
-    u.cross(v).normalize()
-    positions.setXYZ(i, p.x, p.y, p.z)
-    normals.setXYZ(i, u.x, u.y, u.z)
-  }
-  geometry.computeBoundingSphere()
-  return geometry
-}
-
-const vertexShader = `
-varying vec3 vNormal;
-varying vec3 vPosition;
-void main() {
-  vec4 p = modelViewMatrix * vec4(position, 1.);
-  vPosition = p.xyz;
-  vNormal = normalize(normalMatrix * normal);
-  gl_Position = projectionMatrix * p;
-}`
-
-// Analytic studio lighting keeps the reflection and refracted strips continuous
-// as the object turns, without downloading an environment map.
+// Coordinates are CSS pixels, with their origin at the top left of the frame.
 const fragmentShader = `
-varying vec3 vNormal;
-varying vec3 vPosition;
-uniform vec3 backdrop;
-vec3 studio(vec3 dir) {
-  float strip = smoothstep(.60, .85, dot(dir, normalize(vec3(-.8,.9,.24))));
-  float edge = exp(-abs(dir.x + .46 * dir.y - .22) * 17.);
-  float floorLight = smoothstep(.32,.75,-dir.y);
-  return vec3(.022,.032,.04) + strip * vec3(.96,1.,1.)
-    + edge * vec3(.76,.86,.87) + floorLight * vec3(.32,.39,.43);
-}
+uniform sampler2D backdrop;
+uniform vec2 size, center, axis;
+uniform float radius, energy;
+varying vec2 screenUV;
 void main() {
-  vec3 n = normalize(vNormal);
-  vec3 eye = normalize(-vPosition);
-  float facing = clamp(dot(n,eye),0.,1.);
-  float fresnel = .045 + .955 * pow(1. - facing, 3.);
-  vec3 through = refract(-eye, n, 1. / 1.48);
-  vec3 reflected = studio(reflect(-eye, n));
-  vec3 glass = mix(backdrop, studio(normalize(through + .46*n)), .54);
-  glass += .18 * studio(reflect(through, normalize(n + vec3(.3,-.5,.1))));
-  vec3 color = mix(glass, reflected, .26 + .74*fresnel) + .36*pow(1.-facing,5.);
-  gl_FragColor = vec4(color, .78 + .22*fresnel);
-  #include <colorspace_fragment>
+  vec2 p = vec2(screenUV.x, 1. - screenUV.y) * size;
+  vec2 offset = p - center;
+  vec2 across = vec2(-axis.y, axis.x);
+  float stretch = 1. + .22 * energy;
+  vec2 q = vec2(dot(offset, axis) / stretch, dot(offset, across) * stretch) / radius;
+  float r = length(q);
+  float aa = max(fwidth(r), .001);
+  if (r > 1. + aa) discard;
+  float surface = sqrt(max(0., 1. - r*r));
+  // Magnify the interior and compress a thin band of the image at the bevel.
+  float bend = (.20 + .19 * energy) * surface + .055 * exp(-pow((r-.945)/.036, 2.));
+  vec2 samplePx = center + offset * (1. - bend);
+  vec2 uv = vec2(samplePx.x / size.x, 1. - samplePx.y / size.y);
+  vec3 color = texture2D(backdrop, uv).rgb;
+  vec2 normal = normalize(offset + vec2(.0001));
+  float light = dot(normal, normalize(vec2(-.62,-.78)));
+  float rim = exp(-max(0.,1.-r)*radius/1.65);
+  float glint = pow(abs(light), 5.);
+  float bevel = exp(-max(0.,1.-r)*radius/9.);
+  color = mix(color, vec3(.84,.93,.95), rim*(.16+.73*glint) + bevel*.11*glint);
+  color += vec3(.011,.018,.019) * (.42 + .58 * surface);
+  gl_FragColor = vec4(color, 1.-smoothstep(1.-aa,1.+aa,r));
 }`
 
-export function createLiquidGlass(host: HTMLDivElement) {
+export function createLiquidGlass(frame: HTMLElement, host: HTMLDivElement) {
   const canvas = document.createElement('canvas')
-  const context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' })
+  const context = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power' })
   if (!context) return null
-  const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true })
-  const geometry = makeGeometry()
+  const backdrop = createHeroBackdrop(frame)
+  const renderer = new WebGLRenderer({ canvas, context, alpha: true })
+  renderer.setClearColor(0, 0)
+  const uniforms = {
+    backdrop: { value: backdrop.texture }, size: { value: new Vector2() },
+    center: { value: new Vector2() }, axis: { value: new Vector2(1, 0) },
+    radius: { value: 1 }, energy: { value: 0 },
+  }
   const material = new ShaderMaterial({
-    transparent: true, vertexShader, fragmentShader,
-    uniforms: { backdrop: { value: new Color('#151515') } },
+    transparent: true, depthTest: false, depthWrite: false, uniforms, fragmentShader,
+    vertexShader: `varying vec2 screenUV;
+      void main() { screenUV = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
   })
-  const mesh = new Mesh(geometry, material)
+  const geometry = new PlaneGeometry(2, 2)
   const scene = new Scene()
-  scene.add(mesh)
-  const camera = new OrthographicCamera(-2, 2, 2, -2, .1, 20)
-  camera.position.z = 6
+  scene.add(new Mesh(geometry, material))
+  const camera = new OrthographicCamera()
   host.append(canvas)
 
   return {
-    resize() {
-      const width = host.clientWidth, height = host.clientHeight
-      if (!width || !height) return
-      const half = 1.56
-      camera.left = -half * width / height
-      camera.right = -camera.left
-      camera.top = half
-      camera.bottom = -half
-      camera.updateProjectionMatrix()
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
+    resize(width: number, height: number, desktop: boolean) {
+      const ratio = Math.min(devicePixelRatio, 1.5)
+      renderer.setPixelRatio(ratio)
       renderer.setSize(width, height, false)
+      backdrop.resize(width, height, ratio)
+      uniforms.size.value.set(width, height)
+      uniforms.radius.value = Math.min(width * (desktop ? .19 : .24), height * .43)
     },
-    draw(turn: number, scale: number, x: number, y: number) {
-      mesh.position.set(.24 * x, -.18 * y, 0)
-      mesh.rotation.set(.22 + y * .25, turn + x * .36, -.31 + x * .11)
-      mesh.scale.setScalar(scale)
+    draw(x: number, y: number, angle: number, energy: number, repaint: boolean) {
+      if (repaint) backdrop.paint()
+      uniforms.center.value.set(x, y)
+      uniforms.axis.value.set(Math.cos(angle), Math.sin(angle))
+      uniforms.energy.value = energy
       renderer.render(scene, camera)
     },
     dispose() {
       geometry.dispose()
       material.dispose()
+      backdrop.texture.dispose()
       renderer.dispose()
       renderer.forceContextLoss()
       canvas.remove()

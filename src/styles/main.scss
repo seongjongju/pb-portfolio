@@ -21,7 +21,7 @@
     background: var(--color-paper); color: var(--color-text);
     font: 1rem/1.6 var(--font-body); word-break: keep-all; overflow-wrap: anywhere;
   }
-  a { color: inherit; text-underline-offset: .24em; }
+  a { color: inherit; text-underline-offset: .24em; font-weight: 500; }
   :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
   ::selection { background: #a4b6c5; color: var(--color-charcoal); }
 }
@@ -31,7 +31,7 @@
   .display {
     font: 400 clamp(3.2rem, 8.3vw, 10rem)/.96 var(--font-display);
     letter-spacing: -.075em;
-    span { color: #86877e; }
+    .display__dot { color: #86877e; }
   }
   @media (max-width: 47.99rem) {
     .about, .cases__study { grid-template-columns: 1fr; gap: 2.5rem; }
@@ -41,6 +41,13 @@
   @include meta.load-css('hero');
   @include meta.load-css('work');
   @include meta.load-css('navigation');
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .pointer-text {
+      position: relative;
+      top: var(--pointer-lift, 0px);
+      transition: top 240ms ease-out;
+    }
+  }
   .about__intro { font-size: clamp(1.4rem, 2.5vw, 2.75rem); line-height: 1.4; letter-spacing: -.055em; }
   .about__body {
     h3 { margin-top: 2rem; padding-top: .9rem; border-top: 1px solid #a6a59f; }
@@ -58,14 +65,14 @@
   }
   .cases__comparison { align-self: start; display: grid; gap: 1px; background: #bbbbb3; border: 1px solid #bbbbb3; }
   .cases__comparison figure { padding: clamp(1.5rem, 4vw, 4rem); background: var(--color-paper); }
-  .cases__comparison figcaption { font: 400 1.5rem var(--font-display); letter-spacing: -.05em; }
+  .cases__comparison figcaption { font: 600 1.5rem var(--font-body); letter-spacing: -.025em; }
   .cases__field { margin-top: 1rem; display: grid; gap: .4rem; }
-  .cases__field span { padding: .65rem 1rem; border: 1px solid #8a8983; background: white; color: #454540; }
+  .cases__value { padding: .65rem 1rem; border: 1px solid #8a8983; background: white; color: #454540; }
   .contact { background: var(--color-charcoal); color: var(--color-light); padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
   .contact div { margin: 2rem 0; }
   .detail {
     min-height: 100svh;
-    h1 { font-size: clamp(2.25rem, 7vw, 8rem); line-height: 1.15; letter-spacing: -.06em; margin: .5rem 0 2rem; }
+    h1 { font-size: clamp(2.25rem, 7vw, 8rem); font-weight: 800; line-height: 1.15; letter-spacing: -.06em; margin: .5rem 0 2rem; }
     > p { margin-top: 3rem; }
     .cover { max-height: 65svh; }
   }

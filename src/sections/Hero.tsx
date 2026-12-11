@@ -1,11 +1,27 @@
-import { useEffect, useRef, useState } from 'react'
+import PointerText from '../components/PointerText'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import HeroTitleLine from '../components/HeroTitleLine'
+import { mountHeroTypography } from '../lib/heroTypography'
 
 export default function Hero() {
   const hero = useRef<HTMLElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const host = useRef<HTMLDivElement>(null)
   const [loading, setLoading] = useState(true)
+  const typography = useRef<ReturnType<typeof mountHeroTypography> | null>(null)
+  useLayoutEffect(() => {
+    if (!frame.current) return
+    const controller = mountHeroTypography(frame.current)
+    typography.current = controller
+    return () => {
+      controller.dispose()
+      typography.current = null
+    }
+  }, [])
+  useLayoutEffect(() => {
+    if (!loading) typography.current?.start()
+  }, [loading])
   useEffect(() => {
     let mounted = true
     const finish = () => { if (mounted) setLoading(false) }
@@ -17,7 +33,8 @@ export default function Hero() {
   useEffect(() => {
     const section = hero.current, view = frame.current, canvasHost = host.current
     if (!section || !view || !canvasHost) return
-    const media = matchMedia('(min-width: 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
+    const media = matchMedia('(prefers-reduced-motion: no-preference)')
+    const desktop = matchMedia('(min-width: 64rem) and (hover: hover) and (pointer: fine)')
     let generation = 0
     let dispose: (() => void) | undefined
     async function sync() {
@@ -29,7 +46,7 @@ export default function Hero() {
       try {
         const { mountHeroMotion } = await import('../lib/heroMotion')
         if (request !== generation) return
-        dispose = mountHeroMotion(section, view, canvasHost)
+        dispose = mountHeroMotion(section, view, canvasHost, desktop.matches)
         if (!dispose) section.dataset.static = ''
       } catch {
         if (request === generation) section.dataset.static = ''
@@ -37,25 +54,30 @@ export default function Hero() {
     }
     void sync()
     media.addEventListener('change', sync)
+    desktop.addEventListener('change', sync)
     return () => {
       generation++
       dispose?.()
       media.removeEventListener('change', sync)
+      desktop.removeEventListener('change', sync)
     }
   }, [])
 
   return <section ref={hero} tabIndex={-1} className="hero" id="hero" aria-labelledby="hero-title">
     <div className="hero__frame band" ref={frame}>
-      <header className="hero__header"><strong>성종주<span aria-hidden="true">.</span></strong>
-        <Link to="/#projects">작업물 보기 <span aria-hidden="true">↘</span></Link>
+      <header className="hero__header"><strong><PointerText>성종주</PointerText><span aria-hidden="true"><PointerText>.</PointerText></span></strong>
+        <Link to="/#projects"><PointerText>작업물 보기 </PointerText><span aria-hidden="true"><PointerText>↘</PointerText></span></Link>
       </header>
       <div className="hero__stage">
-        <h1 id="hero-title" lang="en"><span>Web</span><span>Publisher<span className="hero__dot">.</span></span></h1>
-        <div className="hero__next" aria-hidden="true" lang="en">About<br />Me.</div>
-        <div className="glass" aria-hidden="true"><div ref={host} className="glass__canvas" /></div>
+        <h1 id="hero-title" lang="en" aria-label="Web Publisher.">
+          <HeroTitleLine>Web</HeroTitleLine>
+          <HeroTitleLine accentDot>Publisher.</HeroTitleLine>
+        </h1>
+        <div className="hero__next" aria-hidden="true" lang="en"><HeroTitleLine>About</HeroTitleLine><HeroTitleLine>Me.</HeroTitleLine></div>
       </div>
-      <div className="hero__footer"><p>성종주 <span>/</span> 웹 퍼블리셔</p><Link lang="en" to="/#about">About <span aria-hidden="true">↓</span></Link></div>
-      {loading && <span className="hero__loading" role="status">불러오는 중</span>}
+      <div className="hero__footer"><p><PointerText>성종주 </PointerText><span className="hero__separator"><PointerText>/</PointerText></span><PointerText> 웹 퍼블리셔</PointerText></p><Link lang="en" to="/#about"><PointerText>About </PointerText><span aria-hidden="true"><PointerText>↓</PointerText></span></Link></div>
+      {loading && <span className="hero__loading" role="status"><PointerText>불러오는 중</PointerText></span>}
+      <div ref={host} className="glass" aria-hidden="true" />
     </div>
   </section>
 }
