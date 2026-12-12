@@ -24,14 +24,21 @@ export default function Hero() {
   }, [loading])
   useEffect(() => {
     let mounted = true
-    const finish = () => { if (mounted) setLoading(false) }
+    const finish = () => {
+      if (mounted) setLoading(false)
+    }
     document.fonts.load('1em "Archivo Black"').then(finish, finish)
     const timeout = window.setTimeout(finish, 1500)
-    return () => { mounted = false; clearTimeout(timeout) }
+    return () => {
+      mounted = false
+      clearTimeout(timeout)
+    }
   }, [])
 
   useEffect(() => {
-    const section = hero.current, view = frame.current, canvasHost = host.current
+    const section = hero.current,
+      view = frame.current,
+      canvasHost = host.current
     if (!section || !view || !canvasHost) return
     const media = matchMedia('(prefers-reduced-motion: no-preference)')
     const desktop = matchMedia('(min-width: 64rem) and (hover: hover) and (pointer: fine)')
@@ -63,21 +70,51 @@ export default function Hero() {
     }
   }, [])
 
-  return <section ref={hero} tabIndex={-1} className="hero" id="hero" aria-labelledby="hero-title">
-    <div className="hero__frame band" ref={frame}>
-      <header className="hero__header"><strong><PointerText>성종주</PointerText><span aria-hidden="true"><PointerText>.</PointerText></span></strong>
-        <Link to="/#projects"><PointerText>작업물 보기 </PointerText><span aria-hidden="true"><PointerText>↘</PointerText></span></Link>
-      </header>
-      <div className="hero__stage">
-        <h1 id="hero-title" lang="en" aria-label="Web Publisher.">
-          <HeroTitleLine>Web</HeroTitleLine>
-          <HeroTitleLine accentDot>Publisher.</HeroTitleLine>
-        </h1>
-        <div className="hero__next" aria-hidden="true" lang="en"><HeroTitleLine>About</HeroTitleLine><HeroTitleLine>Me.</HeroTitleLine></div>
-      </div>
-      <div className="hero__footer"><p><PointerText>성종주 </PointerText><span className="hero__separator"><PointerText>/</PointerText></span><PointerText> 웹 퍼블리셔</PointerText></p><Link lang="en" to="/#about"><PointerText>About </PointerText><span aria-hidden="true"><PointerText>↓</PointerText></span></Link></div>
-      {loading && <span className="hero__loading" role="status"><PointerText>불러오는 중</PointerText></span>}
+  return (
+    <>
+      <section ref={hero} tabIndex={-1} className="hero" id="hero" aria-labelledby="hero-title">
+        <div className="hero__frame band" ref={frame}>
+          <header className="hero__header">
+            <strong>
+              <PointerText>SEONG JONG JU</PointerText>
+              <span aria-hidden="true">
+                <PointerText>.</PointerText>
+              </span>
+            </strong>
+            <span aria-hidden="true" />
+          </header>
+          <div className="hero__stage">
+            <h1 id="hero-title" lang="en" aria-label="Web Publisher." data-revealing>
+              <HeroTitleLine>Web</HeroTitleLine>
+              <HeroTitleLine accentDot>Publisher.</HeroTitleLine>
+            </h1>
+            <div className="hero__next" aria-hidden="true" lang="en" data-revealing>
+              <HeroTitleLine>Portfolio.</HeroTitleLine>
+            </div>
+          </div>
+          <div className="hero__footer">
+            <p>
+              <PointerText>성종주 </PointerText>
+              <span className="hero__separator">
+                <PointerText>/</PointerText>
+              </span>
+              <PointerText> 웹 퍼블리셔</PointerText>
+            </p>
+            <Link to="/#works">
+              <PointerText>View work </PointerText>
+              <span aria-hidden="true">
+                <PointerText>↓</PointerText>
+              </span>
+            </Link>
+          </div>
+          {loading && (
+            <span className="hero__loading" role="status">
+              <PointerText>불러오는 중</PointerText>
+            </span>
+          )}
+        </div>
+      </section>
       <div ref={host} className="glass" aria-hidden="true" />
-    </div>
-  </section>
+    </>
+  )
 }

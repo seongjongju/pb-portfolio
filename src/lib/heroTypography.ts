@@ -1,52 +1,83 @@
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
 
 let introPlayed = false
 
 export function mountHeroTypography(frame: HTMLElement) {
+  const hero = frame.closest<HTMLElement>('.hero')!
   const first = frame.querySelector<HTMLElement>('h1')!
   const second = frame.querySelector<HTMLElement>('.hero__next')!
-  const groups = [first, second].map(title => ({
+  const groups = [first, second].map((title) => ({
     title,
-    letters: [...title.querySelectorAll<HTMLElement>('.hero__ink')].map(ink => ({
-      ink, slot: ink.closest<HTMLElement>('.hero__slot')!,
-      cx: 0, cy: 0, x: 0, y: 0, vx: 0, vy: 0,
+    letters: [...title.querySelectorAll<HTMLElement>('.hero__ink')].map((ink) => ({
+      ink,
+      slot: ink.closest<HTMLElement>('.hero__slot')!,
+      cx: 0,
+      cy: 0,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
     })),
   }))
   const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+  first.toggleAttribute('data-revealing', !introPlayed && motion.matches)
   const reflect = () => frame.dispatchEvent(new Event('hero-type-change'))
-  const animations = new Map<HTMLElement, gsap.core.Tween>()
-  let ready = false, visible = true, measure = true, listening = false
+  let visible = true,
+    measure = true,
+    listening = false,
+    started = false
+  let firstReveal: gsap.core.Tween | undefined
   let pointer: { x: number; y: number } | null = null
 
-  function prepare(title: HTMLElement) {
-    title.dataset.revealing = ''
-    const layers = title.querySelectorAll('.hero__reveal')
-    animations.set(title, gsap.fromTo(layers, { yPercent: 115 }, {
-      yPercent: 0, paused: true, duration: 1.2, stagger: .035, ease: 'power4.out',
-      onUpdate: reflect,
-      onComplete: () => {
-        delete title.dataset.revealing
-        gsap.set(layers, { clearProps: 'transform' })
-        reflect()
-      },
-    }))
-  }
+  const animation = gsap.matchMedia()
+  animation.add(motion.media, () => {
+    function syncMask(progress: number) {
+      const masked = progress < 1
+      if (masked !== second.hasAttribute('data-revealing')) {
+        second.toggleAttribute('data-revealing', masked)
+        if (masked) neutral()
+        else layout()
+      }
+      reflect()
+    }
+    gsap
+      .timeline({
+        onUpdate() {
+          syncMask(this.progress())
+        },
+        scrollTrigger: {
+          trigger: hero,
+          start: '48% top',
+          end: '58% top',
+          scrub: 0.3,
+          invalidateOnRefresh: true,
+          onRefresh: (trigger) => syncMask(trigger.animation!.progress()),
+        },
+      })
+      .fromTo(
+        second.querySelectorAll('.hero__reveal'),
+        { '--reveal-y': '115%' },
+        {
+          '--reveal-y': '0%',
+          stagger: 0.035,
+          ease: 'none',
+          duration: 1,
+        },
+      )
+  })
 
-  function start() {
-    ready = true
-    const intro = animations.get(first)
-    if (intro && !introPlayed) intro.play()
-    introPlayed = true
-  }
-  function showNext() {
-    animations.get(second)?.play()
-  }
   function tick(_time: number, millis: number) {
-    let changed = false, settling = false
-    const seconds = Math.min(millis / 1000, .064)
+    let changed = false,
+      settling = false
+    const seconds = Math.min(millis / 1000, 0.064)
     for (const group of groups) {
-      const shown = Number(getComputedStyle(group.title).opacity) > 0
+      const shown =
+        !group.title.hasAttribute('data-revealing') && Number(getComputedStyle(group.title).opacity) > 0
       for (const char of group.letters) {
+        if (!shown && char.x === 0 && char.y === 0 && char.vx === 0 && char.vy === 0) continue
         if (measure && pointer && shown) {
           const rect = char.slot.getBoundingClientRect()
           char.cx = rect.left + rect.width / 2
@@ -56,9 +87,9 @@ export function mountHeroTypography(frame: HTMLElement) {
         const dy = pointer && shown ? pointer.y - char.cy : 0
         const distance = Math.hypot(dx, dy)
         const attraction = Math.min(1, 40 / Math.max(distance, 1)) * Math.max(0, 1 - distance / 250)
-        const tx = dx * attraction, ty = dy * attraction
+        const tx = dx * attraction,
+          ty = dy * attraction
         if (char.x === tx && char.y === ty && !char.vx && !char.vy) continue
-
         for (let left = seconds; left > 0; left -= 1 / 120) {
           const dt = Math.min(left, 1 / 120)
           char.vx += ((tx - char.x) * 230 - char.vx * 20) * dt
@@ -69,7 +100,7 @@ export function mountHeroTypography(frame: HTMLElement) {
         const limit = Math.max(1, Math.hypot(char.x, char.y) / 40)
         char.x /= limit
         char.y /= limit
-        if (Math.hypot(char.x - tx, char.y - ty) + Math.hypot(char.vx, char.vy) < .04) {
+        if (Math.hypot(char.x - tx, char.y - ty) + Math.hypot(char.vx, char.vy) < 0.04) {
           char.x = tx
           char.y = ty
           char.vx = char.vy = 0
@@ -77,11 +108,11 @@ export function mountHeroTypography(frame: HTMLElement) {
         changed = true
       }
     }
-    // Finish all measurements before writing transforms or refreshing the lens.
     if (changed) {
-      for (const group of groups) for (const char of group.letters) {
-        char.ink.style.transform = char.x || char.y ? `translate(${char.x}px, ${char.y}px)` : ''
-      }
+      for (const group of groups)
+        for (const char of group.letters) {
+          char.ink.style.transform = char.x || char.y ? `translate(${char.x}px, ${char.y}px)` : ''
+        }
       reflect()
     }
     measure = false
@@ -105,7 +136,12 @@ export function mountHeroTypography(frame: HTMLElement) {
     schedule()
   }
   function move(event: PointerEvent) {
-    if (event.pointerType !== 'mouse' || event.buttons || !motion.matches) return leave()
+    if (
+      (event.pointerType === 'mouse' && event.buttons) ||
+      (event.pointerType === 'touch' && event.buttons === 0) ||
+      !motion.matches
+    )
+      return leave()
     if (!pointer) measure = true
     pointer = { x: event.clientX, y: event.clientY }
     schedule()
@@ -113,29 +149,25 @@ export function mountHeroTypography(frame: HTMLElement) {
   function neutral() {
     stop()
     pointer = null
-    for (const group of groups) for (const char of group.letters) {
-      char.x = char.y = char.vx = char.vy = 0
-      char.ink.style.removeProperty('transform')
-    }
-    reflect()
-  }
-  function clearReveal() {
-    for (const [title, tween] of animations) {
-      tween.revert()
-      delete title.dataset.revealing
-    }
-    animations.clear()
+    for (const group of groups)
+      for (const char of group.letters) {
+        char.x = char.y = char.vx = char.vy = 0
+        char.ink.style.removeProperty('transform')
+      }
     reflect()
   }
   function sync() {
-    clearReveal()
     neutral()
-    if (!motion.matches) return
-    if (!introPlayed) prepare(first)
-    if (Number(getComputedStyle(second).opacity) === 0) prepare(second)
-    if (ready) start()
+    if (!motion.matches) {
+      firstReveal?.progress(1)
+      first.removeAttribute('data-revealing')
+    }
+    if (motion.matches) ScrollTrigger.refresh()
   }
-  const visibility = () => { if (document.hidden) neutral(); else layout() }
+  const visibility = () => {
+    if (document.hidden) neutral()
+    else layout()
+  }
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
     if (!visible) neutral()
@@ -144,30 +176,51 @@ export function mountHeroTypography(frame: HTMLElement) {
   const sizes = new ResizeObserver(layout)
   sizes.observe(frame)
   observer.observe(frame)
-  frame.addEventListener('hero-next-enter', showNext)
   frame.addEventListener('hero-scene-change', layout)
   frame.addEventListener('pointermove', move, { passive: true })
   frame.addEventListener('pointerleave', leave)
   frame.addEventListener('pointerdown', leave)
   window.addEventListener('scroll', layout, { passive: true })
+  window.addEventListener('pointerup', leave)
+  window.addEventListener('pointercancel', leave)
   window.addEventListener('blur', leave)
   document.addEventListener('visibilitychange', visibility)
   document.fonts.addEventListener('loadingdone', layout)
   motion.addEventListener('change', sync)
-  sync()
   return {
-    start,
+    start() {
+      if (started) return
+      started = true
+      if (first.hasAttribute('data-revealing')) {
+        introPlayed = true
+        firstReveal = gsap.to(first.querySelectorAll('.hero__reveal'), {
+          '--reveal-y': '0%',
+          stagger: 0.035,
+          ease: 'power2.out',
+          duration: 0.8,
+          onUpdate: reflect,
+          onComplete() {
+            first.removeAttribute('data-revealing')
+            layout()
+            reflect()
+          },
+        })
+      }
+      ScrollTrigger.refresh()
+    },
     dispose() {
-      clearReveal()
       neutral()
+      firstReveal?.revert()
+      animation.revert()
       observer.disconnect()
       sizes.disconnect()
-      frame.removeEventListener('hero-next-enter', showNext)
       frame.removeEventListener('hero-scene-change', layout)
       frame.removeEventListener('pointermove', move)
       frame.removeEventListener('pointerleave', leave)
       frame.removeEventListener('pointerdown', leave)
       window.removeEventListener('scroll', layout)
+      window.removeEventListener('pointerup', leave)
+      window.removeEventListener('pointercancel', leave)
       window.removeEventListener('blur', leave)
       document.removeEventListener('visibilitychange', visibility)
       document.fonts.removeEventListener('loadingdone', layout)

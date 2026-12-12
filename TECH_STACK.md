@@ -42,7 +42,7 @@ portfolio/
 SCSS 모듈(@use)로 토큰과 mixin을 공유하고 BEM(block__element--modifier) 사용. JSX style은 동적 수치가 꼭 필요한 경우로 제한한다. 기본 UI는 CSS, 스크롤 타임라인과 3D에만 JS를 사용한다.
 
 ## 데이터 모델 (승인된 기본값)
-Project: id, slug, title, category, summary, period?, role?, technologies[], thumbnail?, images[], liveUrl?, contentStatus.
+Project: id, slug, title, type(publishing|development), category, summary, period?, contribution?, role?, responsiveness?, interactions?, process?, intent?, features?, decisions?, troubleshooting?, technologies[], thumbnail?, images[], liveUrl?, githubUrl?, contentStatus.
 CaseStudy: id, title, problem, approach, solution, outcome?, beforeImage?, afterImage?, contentStatus.
 검증되지 않은 필드는 생략 가능하며 카드/상세 모두 깨지지 않아야 한다. 같은 원본 데이터로 목록 및 상세를 구성한다.
 

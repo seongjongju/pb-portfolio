@@ -1,126 +1,149 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Lenis from 'lenis'
 import { createLiquidGlass } from './liquidGlass'
 
 gsap.registerPlugin(ScrollTrigger)
 
-export function mountHeroMotion(hero: HTMLElement, frame: HTMLElement, host: HTMLDivElement, desktop: boolean) {
-  const glass = createLiquidGlass(frame, host)
-  if (!glass) return
-  let dirty = true, visible = true, disposed = false
-  let width = 0, height = 0
-  let x = 0, y = 0, targetX = 0, targetY = 0
-  let vx = 0, vy = 0, energy = 0, angle = 0
-  const pose = { opacity: 1 }
-  const invalidate = () => { dirty = true }
-  const lenis = desktop ? new Lenis({ autoRaf: false, smoothWheel: true, syncTouch: false }) : null
-  lenis?.on('scroll', ScrollTrigger.update)
-  const cancelGlide = () => lenis?.scrollTo(window.scrollY, { immediate: true, force: true })
-  const onKey = (event: KeyboardEvent) => {
-    if (['Tab', 'Home', 'End', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', ' '].includes(event.key)) cancelGlide()
+export function mountHeroMotion(
+  hero: HTMLElement,
+  frame: HTMLElement,
+  host: HTMLDivElement,
+  desktop: boolean,
+) {
+  const main = hero.closest('main')
+  if (!main) return
+  let dirty = true,
+    disposed = false
+  const invalidate = () => {
+    dirty = true
   }
+  const glass = createLiquidGlass(main, frame, host, invalidate)
+  if (!glass) return
+  let width = 0,
+    height = 0,
+    frameHeight = 0
+  let shrinkStart = 0,
+    heroEnd = 0,
+    bodyRadius = 0
+  let x = 0,
+    y = 0,
+    targetX = 0,
+    targetY = 0
+  let vx = 0,
+    vy = 0
+  const pose = { x: desktop ? 0.56 : 0.62, y: 0.49, turn: -0.22, scale: 1 }
 
   hero.dataset.motion = 'active'
   const animation = gsap.context(() => {
-    if (!desktop) return
-    gsap.timeline({
-      defaults: { ease: 'none' },
-      onUpdate: () => {
-        invalidate()
-        frame.dispatchEvent(new Event('hero-scene-change'))
-      },
-      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true },
-    })
-      .fromTo('h1', { yPercent: 4 }, { yPercent: 0, duration: .25 }, 0)
-      .to('h1', { yPercent: -8, opacity: 0, duration: .18 }, .34)
-      .set('.hero__next', { opacity: 1 }, .50)
-      .call(() => { frame.dispatchEvent(new Event('hero-next-enter')) }, [], .50)
-      .to(frame, { backgroundColor: '#f5f4f0', duration: .30 }, .70)
-      .set(frame, { color: '#101010' }, .83)
-      .to(pose, { opacity: 0, duration: .24, onUpdate: () => { host.style.opacity = String(pose.opacity) } }, .74)
+    gsap
+      .timeline({
+        defaults: { ease: 'none' },
+        onUpdate: () => {
+          invalidate()
+          frame.dispatchEvent(new Event('hero-scene-change'))
+        },
+        scrollTrigger: {
+          trigger: hero,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      })
+      .fromTo('h1', { yPercent: 4 }, { yPercent: 0, duration: 0.25 }, 0)
+      .from(pose, { scale: 0.84, turn: -0.48, duration: 0.25 }, 0)
+      .to(pose, { x: 0.71, y: 0.43, turn: 0.9, scale: 1.12, duration: 0.4 }, 0.25)
+      .to(pose, { x: 0.76, y: 0.38, turn: 1.2, scale: 0.88, duration: 0.35 }, 0.65)
+      .to('h1', { yPercent: -8, opacity: 0, duration: 0.18 }, 0.34)
+      .set('.hero__next', { opacity: 1 }, 0.5)
+      .to(frame, { backgroundColor: '#f5f4f0', duration: 0.3 }, 0.7)
+      .set(frame, { color: '#101010' }, 0.83)
   }, hero)
 
   function reset() {
-    targetX = width * (desktop ? .56 : .62)
-    targetY = height * .49
+    targetX = 0
+    targetY = 0
   }
   function resize() {
-    width = frame.clientWidth
-    height = frame.clientHeight
-    glass?.resize(width, height, desktop)
-    reset()
-    x = targetX
-    y = targetY
-    vx = vy = energy = 0
+    width = host.clientWidth
+    height = host.clientHeight
+    frameHeight = frame.clientHeight
+    const bounds = hero.getBoundingClientRect()
+    heroEnd = bounds.bottom + window.scrollY
+    shrinkStart = desktop ? heroEnd - height * 1.35 : bounds.top + window.scrollY
+    bodyRadius = matchMedia('(min-width: 768px)').matches ? 48 : 40
+    glass?.resize(width, height)
     invalidate()
   }
   function move(event: PointerEvent) {
-    if (event.pointerType !== 'mouse') return
-    const rect = frame.getBoundingClientRect()
-    targetX = event.clientX - rect.left
-    targetY = event.clientY - rect.top
+    if (!event.isPrimary) return
+    targetX = event.clientX - width / 2
+    targetY = event.clientY - height / 2
+  }
+  function releaseTouch(event: PointerEvent) {
+    if (event.pointerType !== 'mouse') reset()
   }
 
-  // CSS top transitions in the current typography continue after pointer input
-  // stops. Repaint the source during these transitions, then reuse the texture.
-  const transitioning = new Set<EventTarget>()
-  function transition(event: TransitionEvent) {
-    if (event.propertyName !== 'top' || !event.target) return
-    if (event.type === 'transitionrun') transitioning.add(event.target)
-    else transitioning.delete(event.target)
-    invalidate()
-  }
-  function tick(time: number, delta: number) {
+  function tick(_time: number, delta: number) {
     if (document.hidden) return
-    lenis?.raf(time * 1000)
-    if (!visible || pose.opacity <= .001) return
-    const moving = Math.hypot(targetX-x, targetY-y) + Math.hypot(vx, vy) + energy > .01
-    const repaint = dirty || transitioning.size > 0
+    const moving = Math.hypot(targetX - x, targetY - y) + Math.hypot(vx, vy) > 0.01
+    const repaint = dirty
     if (!moving && !repaint) return
     // Small substeps preserve damping and overshoot even on slower frames.
-    let remaining = Math.min(delta / 1000, .064)
+    let remaining = Math.min(delta / 1000, 0.064)
     while (remaining > 0) {
       const dt = Math.min(remaining, 1 / 120)
       vx += ((targetX - x) * 125 - vx * 17) * dt
       vy += ((targetY - y) * 125 - vy * 17) * dt
       x += vx * dt
       y += vy * dt
-      const speed = Math.hypot(vx, vy)
-      if (speed > 8) angle = Math.atan2(vy, vx)
-      energy += (Math.min(speed / 1800, 1) - energy) * (1 - Math.exp(-dt * 11))
       remaining -= dt
     }
-    glass?.draw(x, y, angle, energy, repaint)
+    const exit = gsap.utils.clamp(0, 1, (window.scrollY - shrinkStart) / Math.max(1, heroEnd - shrinkStart))
+    const blend = exit * exit * (3 - 2 * exit)
+    const mix = gsap.utils.interpolate
+    const heroRadius = Math.min(width * (desktop ? 0.19 : 0.24), frameHeight * 0.38) * pose.scale
+    glass?.draw(
+      {
+        x: mix(pose.x * width + x * 0.55, width / 2 + x, blend),
+        y: mix(pose.y * frameHeight + y * 0.55, height / 2 + y, blend),
+        radius: mix(heroRadius, bodyRadius, blend),
+        bodyBlend: blend,
+        turn: pose.turn,
+        velocityX: Math.tanh((vx * mix(0.55, 1, blend)) / 900),
+        velocityY: Math.tanh((vy * mix(0.55, 1, blend)) / 900),
+      },
+      repaint,
+    )
     dirty = false
   }
-  const intersection = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
-    if (!visible) reset()
-    invalidate()
-  })
-  intersection.observe(frame)
   const size = new ResizeObserver(resize)
   size.observe(frame)
+  size.observe(host)
+  size.observe(main)
   const contents = new MutationObserver(invalidate)
-  contents.observe(frame, { subtree: true, characterData: true, childList: true })
+  contents.observe(main, { subtree: true, characterData: true, childList: true })
   function fontsChanged() {
     if (disposed) return
     invalidate()
-    if (desktop) ScrollTrigger.refresh()
+    ScrollTrigger.refresh()
   }
   void document.fonts.ready.then(fontsChanged)
   document.fonts.addEventListener('loadingdone', fontsChanged)
   frame.addEventListener('hero-type-change', invalidate)
-  for (const type of ['transitionrun', 'transitionend', 'transitioncancel'] as const) frame.addEventListener(type, transition)
-  frame.addEventListener('pointermove', move, { passive: true })
-  frame.addEventListener('pointerleave', reset)
+  main.addEventListener('pointer-text-motion', invalidate)
+  for (const type of ['pointerover', 'pointerout', 'focusin', 'focusout'] as const)
+    main.addEventListener(type, invalidate)
+  window.addEventListener('scroll', invalidate, { passive: true })
+  document.addEventListener('visibilitychange', invalidate)
+  window.addEventListener('pointermove', move, { passive: true })
+  window.addEventListener('pointerdown', move, { passive: true })
+  window.addEventListener('pointerup', releaseTouch)
+  window.addEventListener('pointercancel', reset)
+  document.documentElement.addEventListener('pointerleave', reset)
   window.addEventListener('blur', reset)
-  window.addEventListener('keydown', onKey)
-  document.addEventListener('click', cancelGlide, true)
-  window.addEventListener('popstate', cancelGlide)
   resize()
-  if (desktop) ScrollTrigger.refresh()
+  ScrollTrigger.refresh()
   gsap.ticker.add(tick)
 
   function dispose() {
@@ -128,21 +151,22 @@ export function mountHeroMotion(hero: HTMLElement, frame: HTMLElement, host: HTM
     disposed = true
     host.removeEventListener('webglcontextlost', dispose, true)
     gsap.ticker.remove(tick)
-    intersection.disconnect()
     size.disconnect()
     contents.disconnect()
     document.fonts.removeEventListener('loadingdone', fontsChanged)
     frame.removeEventListener('hero-type-change', invalidate)
-    for (const type of ['transitionrun', 'transitionend', 'transitioncancel'] as const) frame.removeEventListener(type, transition)
-    frame.removeEventListener('pointermove', move)
-    frame.removeEventListener('pointerleave', reset)
+    main?.removeEventListener('pointer-text-motion', invalidate)
+    for (const type of ['pointerover', 'pointerout', 'focusin', 'focusout'] as const)
+      main?.removeEventListener(type, invalidate)
+    window.removeEventListener('scroll', invalidate)
+    document.removeEventListener('visibilitychange', invalidate)
+    window.removeEventListener('pointermove', move)
+    window.removeEventListener('pointerdown', move)
+    window.removeEventListener('pointerup', releaseTouch)
+    window.removeEventListener('pointercancel', reset)
+    document.documentElement.removeEventListener('pointerleave', reset)
     window.removeEventListener('blur', reset)
-    document.removeEventListener('click', cancelGlide, true)
-    window.removeEventListener('popstate', cancelGlide)
-    window.removeEventListener('keydown', onKey)
-    lenis?.destroy()
     animation.revert()
-    host.style.removeProperty('opacity')
     glass?.dispose()
     delete hero.dataset.motion
     hero.dataset.static = ''

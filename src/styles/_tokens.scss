@@ -4,6 +4,8 @@
   --color-text: #252525;
   --color-light: #f8f8f8;
   --color-accent: var(--color-charcoal);
+  --page-background: var(--color-paper);
+  --page-foreground: var(--color-text);
   --space: 0.5rem;
   --gutter: clamp(1.5rem, 6vw, 6rem);
   --reading-width: 64rem;

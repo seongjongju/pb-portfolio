@@ -1,71 +1,155 @@
+type MagneticLetter = {
+  element: HTMLElement
+  x: number
+  y: number
+  vx: number
+  vy: number
+  cx: number
+  cy: number
+  radius: number
+  max: number
+  visible: boolean
+}
+
+function strength(element: HTMLElement) {
+  if (element.closest('.pill')) return [80, 3]
+  if (element.closest('.work h4, .project-index__title')) return [150, 15]
+  if (element.closest('.display, [data-wave="title"]')) return [200, 25]
+  if (element.closest('.hero__header, .hero__footer, .page-nav, button, a')) return [80, 5]
+  return [100, 5]
+}
+
 export function mountPointerText(root: HTMLElement) {
   const media = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
-  let active = new Set<HTMLElement>()
+  const letters = new Map<HTMLElement, MagneticLetter>()
+  let point: { x: number; y: number } | null = null
   let frame = 0
-  let release = 0
-  let point: PointerEvent | undefined
+  let last = 0
+  let measureFrame = 0
 
-  function reset() {
-    cancelAnimationFrame(frame)
-    clearTimeout(release)
-    frame = 0
-    point = undefined
-    for (const text of active) text.style.removeProperty('--pointer-lift')
-    active.clear()
+  function measure() {
+    measureFrame = 0
+    for (const item of letters.values()) {
+      const rect = item.element.getBoundingClientRect()
+      item.cx = rect.left + rect.width / 2
+      item.cy = rect.top + rect.height / 2
+      item.visible =
+        rect.width > 0 &&
+        rect.height > 0 &&
+        rect.right > 0 &&
+        rect.left < innerWidth &&
+        rect.bottom > 0 &&
+        rect.top < innerHeight
+    }
   }
 
-  function update() {
-    frame = 0
-    if (!point || window.getSelection()?.type === 'Range') {
-      reset()
-      return
+  function scheduleMeasure() {
+    if (!measureFrame) measureFrame = requestAnimationFrame(measure)
+  }
+
+  function refresh() {
+    for (const element of root.querySelectorAll<HTMLElement>('.pointer-text__letter')) {
+      if (letters.has(element)) continue
+      if (element.closest('.pill')) continue
+      const [radius, max] = strength(element)
+      letters.set(element, { element, x: 0, y: 0, vx: 0, vy: 0, cx: 0, cy: 0, radius, max, visible: false })
     }
-    const next = new Map<HTMLElement, number>()
-    const { clientX: x, clientY: y } = point
-    for (const text of root.querySelectorAll<HTMLElement>('.pointer-text')) {
-      const letter = text.classList.contains('pointer-text--letter')
-      const radius = letter ? 110 : 28
-      let distance = radius
-      for (const rect of text.getClientRects()) {
-        const dx = letter ? Math.abs(x - (rect.left + rect.right) / 2)
-          : Math.max(rect.left - x, x - rect.right, 0)
-        const dy = Math.max(rect.top - y, y - rect.bottom, 0)
-        distance = Math.min(distance, Math.hypot(dx, dy))
+    scheduleMeasure()
+  }
+
+  function tick(time: number) {
+    frame = 0
+    const dt = Math.min((time - (last || time)) / 1000, 0.032)
+    last = time
+    let settling = false
+    for (const item of letters.values()) {
+      if (!item.visible) continue
+      const dx = point ? point.x - item.cx : 0
+      const dy = point ? point.y - item.cy : 0
+      const distance = Math.hypot(dx, dy)
+      const pull =
+        point && distance < item.radius
+          ? (Math.min(item.max, distance) * (1 - distance / item.radius) ** 2) / Math.max(distance, 1)
+          : 0
+      const tx = dx * pull,
+        ty = dy * pull
+      const steps = Math.max(1, Math.ceil(dt * 120))
+      const step = dt / steps
+      for (let i = 0; i < steps; i++) {
+        item.vx += ((tx - item.x) * 230 - item.vx * 20) * step
+        item.vy += ((ty - item.y) * 230 - item.vy * 20) * step
+        item.x += item.vx * step
+        item.y += item.vy * step
       }
-      if (distance < radius) next.set(text, -(letter ? 12 : 3) * (1 - distance / radius) ** 2)
+      const length = Math.hypot(item.x, item.y)
+      if (length > item.max) {
+        item.x *= item.max / length
+        item.y *= item.max / length
+      }
+      if (Math.hypot(item.x - tx, item.y - ty) + Math.hypot(item.vx, item.vy) < 0.035) {
+        item.x = tx
+        item.y = ty
+        item.vx = item.vy = 0
+      } else settling = true
+      item.element.style.translate = item.x || item.y ? `${item.x.toFixed(2)}px ${item.y.toFixed(2)}px` : ''
     }
-    for (const text of active) if (!next.has(text)) text.style.removeProperty('--pointer-lift')
-    for (const [text, lift] of next) text.style.setProperty('--pointer-lift', `${lift.toFixed(2)}px`)
-    active = new Set(next.keys())
+    root.dispatchEvent(new Event('pointer-text-motion'))
+    if (settling) frame = requestAnimationFrame(tick)
+    else last = 0
   }
 
+  function schedule() {
+    if (!frame && media.matches) frame = requestAnimationFrame(tick)
+  }
   function move(event: PointerEvent) {
-    if (!media.matches || event.pointerType !== 'mouse') return
-    if (event.buttons) {
-      reset()
-      return
-    }
-    point = event
-    if (!frame) frame = requestAnimationFrame(update)
-    clearTimeout(release)
-    release = window.setTimeout(reset, 170)
+    if (!media.matches || event.pointerType === 'touch') return
+    point = { x: event.clientX, y: event.clientY }
+    schedule()
   }
-
+  function leave() {
+    point = null
+    schedule()
+  }
+  const sizeObserver = new ResizeObserver(scheduleMeasure)
+  sizeObserver.observe(root)
+  const mutations = new MutationObserver(() => {
+    refresh()
+    schedule()
+  })
+  mutations.observe(root, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ['data-revealed'],
+  })
+  refresh()
   window.addEventListener('pointermove', move, { passive: true })
-  document.documentElement.addEventListener('pointerleave', reset)
-  window.addEventListener('pointerdown', reset)
-  window.addEventListener('blur', reset)
-  window.addEventListener('scroll', reset, { passive: true })
-  document.addEventListener('visibilitychange', reset)
-  media.addEventListener('change', reset)
+  window.addEventListener('pointerdown', leave, { passive: true })
+  window.addEventListener('pointerup', leave, { passive: true })
+  window.addEventListener('scroll', scheduleMeasure, { passive: true })
+  window.addEventListener('resize', scheduleMeasure)
+  document.fonts.addEventListener('loadingdone', scheduleMeasure)
+  window.addEventListener('blur', leave)
+  document.documentElement.addEventListener('pointerleave', leave)
+  document.addEventListener('visibilitychange', leave)
+  media.addEventListener('change', leave)
   return () => {
-    reset()
+    cancelAnimationFrame(frame)
+    cancelAnimationFrame(measureFrame)
+    sizeObserver.disconnect()
+    mutations.disconnect()
+    for (const item of letters.values()) item.element.style.removeProperty('translate')
+    letters.clear()
     window.removeEventListener('pointermove', move)
-    document.documentElement.removeEventListener('pointerleave', reset)
-    window.removeEventListener('pointerdown', reset)
-    window.removeEventListener('blur', reset)
-    window.removeEventListener('scroll', reset)
-    document.removeEventListener('visibilitychange', reset)
-    media.removeEventListener('change', reset)
+    window.removeEventListener('pointerdown', leave)
+    window.removeEventListener('pointerup', leave)
+    window.removeEventListener('scroll', scheduleMeasure)
+    window.removeEventListener('resize', scheduleMeasure)
+    document.fonts.removeEventListener('loadingdone', scheduleMeasure)
+    window.removeEventListener('blur', leave)
+    document.documentElement.removeEventListener('pointerleave', leave)
+    document.removeEventListener('visibilitychange', leave)
+    media.removeEventListener('change', leave)
   }
 }

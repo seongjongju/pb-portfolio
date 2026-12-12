@@ -1,0 +1,121 @@
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useLayoutEffect } from 'react'
+
+gsap.registerPlugin(ScrollTrigger)
+
+export function useSectionMotion(routeKey: string) {
+  useLayoutEffect(() => {
+    const root = document.querySelector<HTMLElement>('#main, .detail')
+    if (!root) return
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+    let context: gsap.Context | undefined
+    let entering = true
+    let frame = 0
+    let width = innerWidth
+
+    function build() {
+      context?.revert()
+      if (!motion.matches) return
+      context = gsap.context(() => {
+        for (const target of root!.querySelectorAll<HTMLElement>('[data-wave]')) {
+          const letters = [...target.querySelectorAll<HTMLElement>('.pointer-text__reveal')]
+          if (!letters.length) continue
+          const lines = new Map<number, HTMLElement[]>()
+          if (target.dataset.wave === 'lines') {
+            for (const letter of letters) {
+              const box = letter.parentElement!.getBoundingClientRect()
+              const line = Math.round(box.top)
+              lines.set(line, [...(lines.get(line) ?? []), letter])
+            }
+          } else lines.set(0, letters)
+          const sequence = [...lines.values()]
+          const timeline = gsap.timeline({
+            scrollTrigger: {
+              trigger: target,
+              start: 'top 88%',
+              end: () => {
+                const top = target.getBoundingClientRect().top + window.scrollY
+                const maxScroll = Math.max(
+                  0,
+                  document.documentElement.scrollHeight - document.documentElement.clientHeight,
+                )
+                const start = top - window.innerHeight * 0.88
+                const end = Math.min(top - window.innerHeight * 0.46, maxScroll)
+                return `+=${Math.max(1, end - start)}`
+              },
+              scrub: 0.35,
+              invalidateOnRefresh: true,
+              onRefresh(trigger) {
+                // A new route can open partway through a scrubbed reveal.
+                if (!entering || !trigger.progress) return
+                trigger.animation!.totalProgress(0)
+                trigger.getTween().resetTo('totalProgress', trigger.progress, 0)
+              },
+            },
+          })
+          sequence.forEach((line, index) =>
+            timeline.to(
+              line,
+              {
+                '--reveal-y': '0%',
+                duration: 0.55,
+                stagger: 0.014,
+                ease: 'power3.out',
+              },
+              index * 0.12,
+            ),
+          )
+          timeline.set(target, { '--wave-overflow': 'visible' })
+        }
+        for (const card of root!.querySelectorAll<HTMLElement>('[data-card-reveal]')) {
+          gsap.fromTo(
+            card,
+            { opacity: 0, y: 28 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.65,
+              ease: 'power3.out',
+              scrollTrigger: { trigger: card, start: 'top 88%', toggleActions: 'play none none reverse' },
+            },
+          )
+        }
+      }, root!)
+      ScrollTrigger.refresh()
+    }
+    function resized() {
+      if (width === innerWidth || frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        width = innerWidth
+        build()
+      })
+    }
+    function fontsChanged() {
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        build()
+      })
+    }
+    build()
+    const entryFrame = requestAnimationFrame(() => {
+      entering = false
+    })
+    motion.addEventListener('change', build)
+    const observer = new ResizeObserver(resized)
+    observer.observe(root)
+    document.fonts.addEventListener('loadingdone', fontsChanged)
+    window.addEventListener('resize', resized)
+    return () => {
+      cancelAnimationFrame(entryFrame)
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      motion.removeEventListener('change', build)
+      document.fonts.removeEventListener('loadingdone', fontsChanged)
+      window.removeEventListener('resize', resized)
+      context?.revert()
+    }
+  }, [routeKey])
+}
