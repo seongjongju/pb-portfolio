@@ -1,13 +1,15 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Route, Routes, useLocation, useNavigationType } from 'react-router'
 import HomePage from './pages/HomePage'
 import ProjectPage from './pages/ProjectPage'
-import { mountPointerText } from './lib/pointerText'
 import { useSectionMotion } from './lib/sectionMotion'
 import { mountPageBackground, mountPageScroll } from './lib/pageScroll'
 import PointerCursor from './components/PointerCursor'
+import LoadingScreen from './components/LoadingScreen'
+import { startProjectTransition } from './lib/projectTransition'
 
 const scrollKey = 'portfolio:main-scroll'
+type ListPosition = { y: number; width: number }
 
 function savePosition() {
   try {
@@ -28,13 +30,77 @@ function reloadPosition() {
   }
 }
 
-export default function App() {
-  const { pathname, hash, key } = useLocation()
-  const navigation = useNavigationType()
+export default function App({ intro = false }: { intro?: boolean }) {
+  const [loading, setLoading] = useState(intro)
+  const finishIntro = useCallback(() => setLoading(false), [])
+  const requested = useLocation()
+  const requestedNavigation = useNavigationType()
+  const [{ location: displayed, navigation }, setScreen] = useState({
+    location: requested,
+    navigation: requestedNavigation,
+  })
+  const { pathname, hash, key } = displayed
+  const active = useRef<ReturnType<typeof startProjectTransition> | null>(null)
+  const mounted = useRef(displayed)
+  const positions = useRef(new Map<string, ListPosition>())
+  const returnPosition = useRef<ListPosition | undefined>(undefined)
+  const clicked = useRef(false)
   const previous = useRef('')
   const restore = useRef<number | null | undefined>(undefined)
   if (restore.current === undefined) restore.current = reloadPosition()
   const smooth = useRef<ReturnType<typeof mountPageScroll>>(null)
+  useLayoutEffect(() => {
+    mounted.current = displayed
+    clicked.current = false
+    const position = history.state?.portfolioList
+    if (
+      displayed.pathname.startsWith('/projects/') &&
+      Number.isFinite(position?.y) &&
+      Number.isFinite(position?.width)
+    ) {
+      positions.current.set(displayed.key, position)
+    }
+  }, [displayed])
+  useLayoutEffect(() => {
+    const original = history.scrollRestoration
+    history.scrollRestoration = 'manual'
+    return () => {
+      history.scrollRestoration = original
+    }
+  }, [])
+  useLayoutEffect(() => {
+    const from = mounted.current
+    if (requested.key === from.key) return
+    const showRequested = () => setScreen({ location: requested, navigation: requestedNavigation })
+    const entering = from.pathname === '/' && requested.pathname.startsWith('/projects/')
+    const returning = requested.pathname === '/' && from.pathname.startsWith('/projects/')
+    if (!entering && !returning) {
+      showRequested()
+      return
+    }
+    if (entering) {
+      const position = { y: window.scrollY, width: innerWidth }
+      positions.current.set(from.key, position)
+      positions.current.set(requested.key, position)
+      // Keep the origin with this detail entry across a detail-page refresh.
+      try {
+        history.replaceState({ ...history.state, portfolioList: position }, '')
+      } catch {
+        // In-memory restoration still works if the browser limits history writes.
+      }
+    } else {
+      returnPosition.current = positions.current.get(requested.key) ?? positions.current.get(from.key)
+    }
+    const slug = (entering ? requested : from).pathname.slice('/projects/'.length)
+    const transition = startProjectTransition(slug, entering, smooth.current?.lenis, showRequested)
+    active.current = transition
+    return () => {
+      transition.finish()
+      active.current = null
+      clicked.current = false
+      returnPosition.current = undefined
+    }
+  }, [requested, requestedNavigation])
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)')
     const update = () => {
@@ -50,10 +116,6 @@ export default function App() {
     }
   }, [])
   useEffect(() => {
-    const root = document.getElementById('root')
-    if (root) return mountPointerText(root)
-  }, [pathname])
-  useEffect(() => {
     const main = pathname === '/' ? document.getElementById('main') : null
     if (!main) return
     const dispose = mountPageBackground(main)
@@ -66,6 +128,11 @@ export default function App() {
   useLayoutEffect(() => {
     const lastPath = previous.current
     previous.current = pathname
+    if (loading) {
+      restore.current = null
+      window.scrollTo(0, 0)
+      return
+    }
     if (pathname === '/') {
       document.title = '성종주 | 웹 퍼블리셔 포트폴리오'
       const returnId =
@@ -83,7 +150,7 @@ export default function App() {
         return () => cancelAnimationFrame(frame)
       }
       if (target) {
-        const frame = requestAnimationFrame(() => {
+        const move = () => {
           const isProject =
             target.classList.contains('work') || target.classList.contains('project-index__row')
           const section = target.closest<HTMLElement>('[data-scroll]')
@@ -95,10 +162,15 @@ export default function App() {
               Number(section.dataset.scroll) + Math.max(0, offset - (isProject ? innerHeight * 0.45 : 0))
           }
           const focus = () => target.focus({ preventScroll: true })
+          if (returnPosition.current?.width === innerWidth && isProject) {
+            destination = returnPosition.current.y
+            returnPosition.current = undefined
+          }
           if (smooth.current) {
             if (lastPath !== pathname) smooth.current.lenis.resize()
             smooth.current.lenis.scrollTo(destination, {
-              offset: isProject && !section ? -innerHeight * 0.45 : 0,
+              offset: isProject && !section && typeof destination !== 'number' ? -innerHeight * 0.45 : 0,
+              force: lastPath !== pathname,
               immediate: lastPath !== pathname,
               duration: 0.9,
               onComplete: focus,
@@ -109,10 +181,18 @@ export default function App() {
           else
             target.scrollIntoView({
               block: isProject ? 'center' : 'start',
-              behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+              behavior:
+                lastPath !== pathname || matchMedia('(prefers-reduced-motion: reduce)').matches
+                  ? 'instant'
+                  : 'smooth',
             })
           focus()
-        })
+        }
+        if (lastPath !== pathname) {
+          move()
+          return
+        }
+        const frame = requestAnimationFrame(move)
         return () => cancelAnimationFrame(frame)
       } else if (lastPath && lastPath !== '/') {
         if (smooth.current) smooth.current.lenis.scrollTo(0, { immediate: true })
@@ -121,22 +201,41 @@ export default function App() {
     } else {
       const heading = document.querySelector('main h1')
       document.title = `${heading?.textContent ?? '프로젝트'} | 성종주`
-      if (smooth.current) smooth.current.lenis.scrollTo(0, { immediate: true })
+      if (smooth.current) smooth.current.lenis.scrollTo(0, { immediate: true, force: true })
       else window.scrollTo(0, 0)
       if (heading instanceof HTMLElement) heading.focus({ preventScroll: true })
     }
-  }, [pathname, hash, key, navigation])
+  }, [pathname, hash, key, navigation, loading])
   // Measure reveal triggers after restoring the route's scroll position.
   useSectionMotion(pathname)
+  useLayoutEffect(() => {
+    if (displayed.key === requested.key) active.current?.arrive()
+  }, [displayed, requested])
 
   return (
     <>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/projects/:slug" element={<ProjectPage />} />
-        <Route path="*" element={<ProjectPage />} />
-      </Routes>
-      <PointerCursor detailPage={pathname !== '/'} />
+      <div
+        className="site"
+        inert={loading}
+        aria-busy={loading}
+        onClickCapture={(event) => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
+          const link = event.target instanceof Element && event.target.closest('a[href]')
+          if (!link) return
+          if (clicked.current || document.documentElement.hasAttribute('data-project-transition')) {
+            event.preventDefault()
+            event.stopPropagation()
+          } else if (link.matches('.work, .project-index__row, .detail__back')) clicked.current = true
+        }}
+      >
+        <Routes location={displayed}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/projects/:slug" element={<ProjectPage />} />
+          <Route path="*" element={<ProjectPage />} />
+        </Routes>
+        <PointerCursor />
+      </div>
+      {loading && <LoadingScreen onComplete={finishIntro} />}
     </>
   )
 }

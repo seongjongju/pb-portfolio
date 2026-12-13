@@ -1,6 +1,7 @@
 import { useLayoutEffect } from 'react'
 import { mountCinema } from '../lib/heroMotion'
 import PointerText from '../components/PointerText'
+import MagneticLink from '../components/MagneticLink'
 import Hero from '../sections/Hero'
 import { Link } from 'react-router'
 import PageNavigation from '../components/PageNavigation'
@@ -76,12 +77,10 @@ export default function HomePage() {
                     <PointerText>연락처는 공개 준비 중입니다.</PointerText>
                   </p>
                 </div>
-                <Link to="/#hero">
-                  <PointerText>맨 위로 </PointerText>
-                  <span aria-hidden="true">
-                    <PointerText>↑</PointerText>
-                  </span>
-                </Link>
+                <MagneticLink to="/#hero">
+                  Back to top
+                  <span aria-hidden="true">↑</span>
+                </MagneticLink>
               </section>
             </div>
           </div>

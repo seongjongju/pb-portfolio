@@ -92,14 +92,31 @@
 }
 @layer components {
   @include meta.load-css('hero');
+  @include meta.load-css('intro');
+  @include meta.load-css('button');
   @include meta.load-css('work');
   @include meta.load-css('navigation');
+  .project-transition {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    overflow: clip;
+    pointer-events: none;
+  }
+  .project-transition__field {
+    position: absolute;
+    inset: 0;
+  }
   .pointer-text__letter {
     display: inline-block;
     overflow-x: visible;
     overflow-y: clip;
     white-space: pre;
     vertical-align: baseline;
+  }
+  .pointer-text__word {
+    display: inline-block;
+    white-space: nowrap;
   }
   .pointer-text__reveal {
     display: inline-block;
@@ -275,7 +292,6 @@
     height: 100%;
     max-height: none;
     aspect-ratio: auto;
-    object-fit: contain;
     background: transparent;
   }
   .detail__visual > .cover[data-art] {
@@ -359,7 +375,7 @@
     margin: 5rem auto 0;
   }
   .detail__back {
-    display: block;
+    display: flex;
     width: fit-content;
     margin: clamp(5rem, 10vw, 9rem) auto 0;
   }

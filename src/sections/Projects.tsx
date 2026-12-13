@@ -35,7 +35,7 @@ export default function Projects() {
                           </PointerText>
                         </small>
                         <h4 data-wave="title">
-                          <PointerText>{project.title}</PointerText>
+                          <PointerText keepWords>{project.title}</PointerText>
                         </h4>
                         {project.role && (
                           <p data-wave="lines">
@@ -78,7 +78,7 @@ export default function Projects() {
                   </span>
                   <span className="project-index__main">
                     <span className="project-index__title" data-wave="title">
-                      <PointerText>{project.title}</PointerText>
+                      <PointerText keepWords>{project.title}</PointerText>
                     </span>
                     <span className="project-index__description" data-wave="lines">
                       <PointerText>{project.summary}</PointerText>

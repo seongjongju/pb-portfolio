@@ -41,11 +41,25 @@ export function paintSurface(ctx: CanvasRenderingContext2D, element: HTMLElement
     const style = getComputedStyle(element)
     if (style.visibility === 'hidden') return
     const { left, top, width, height } = box
-    if (style.backgroundColor !== 'rgba(0, 0, 0, 0)') {
+    const radius = Math.min(parseFloat(style.borderTopLeftRadius) || 0, width / 2, height / 2)
+    if (radius) {
+      ctx.beginPath()
+      ctx.roundRect(left, top, width, height, radius)
+      ctx.fillStyle = style.backgroundColor
+      ctx.fill()
+      const border = parseFloat(style.borderTopWidth)
+      if (border) {
+        ctx.beginPath()
+        ctx.roundRect(left + border / 2, top + border / 2, width - border, height - border, radius)
+        ctx.strokeStyle = style.borderTopColor
+        ctx.lineWidth = border
+        ctx.stroke()
+      }
+    } else if (style.backgroundColor !== 'rgba(0, 0, 0, 0)') {
       ctx.fillStyle = style.backgroundColor
       ctx.fillRect(left, top, width, height)
     }
-    for (const side of ['top', 'right', 'bottom', 'left']) {
+    for (const side of radius ? [] : ['top', 'right', 'bottom', 'left']) {
       const size = parseFloat(style.getPropertyValue(`border-${side}-width`))
       if (!size) continue
       ctx.fillStyle = style.getPropertyValue(`border-${side}-color`)

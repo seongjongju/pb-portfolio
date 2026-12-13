@@ -83,7 +83,7 @@ export function useSectionMotion(routeKey: string) {
           timeline.set(target, { '--wave-overflow': 'visible' })
         }
         for (const card of root!.querySelectorAll<HTMLElement>('[data-card-reveal]')) {
-          gsap.fromTo(
+          const reveal = gsap.fromTo(
             card,
             { opacity: 0, y: 28 },
             {
@@ -98,6 +98,9 @@ export function useSectionMotion(routeKey: string) {
               },
             },
           )
+          // Flip measures the returning card in its final layout before the next paint.
+          const selected = document.documentElement.dataset.projectTransition
+          if (entering && selected && card.firstElementChild?.id === 'card-' + selected) reveal.progress(1)
         }
       }, root!)
       ScrollTrigger.refresh()

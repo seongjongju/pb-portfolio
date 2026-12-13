@@ -119,7 +119,7 @@ export function mountCinema() {
         about.style.opacity = String(clamp((p - 0.24) / 0.3))
       }
       function render() {
-        if (!motion || disposed) return
+        if (!motion || disposed || document.documentElement.hasAttribute('data-intro')) return
         const y = window.scrollY
         // Fetch Three during the zoom. Create the WebGL context only on the first wind frame.
         if (!requested && y > view && navigator.hardwareConcurrency > 2) {
@@ -209,6 +209,7 @@ export function mountCinema() {
         canvas.addEventListener('webglcontextlost', render)
         canvas.addEventListener('webglcontextrestored', restored)
         document.addEventListener('visibilitychange', render)
+        window.addEventListener('portfolio:intro-complete', render)
         document.addEventListener('focusin', focusLink)
       }
       render()
@@ -231,6 +232,7 @@ export function mountCinema() {
         canvas.removeEventListener('webglcontextrestored', restored)
         cancelAnimationFrame(restoreFrame)
         document.removeEventListener('visibilitychange', render)
+        window.removeEventListener('portfolio:intro-complete', render)
         document.removeEventListener('focusin', focusLink)
         canvas.hidden = true
         engine?.dispose()

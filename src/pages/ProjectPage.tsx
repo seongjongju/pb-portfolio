@@ -1,5 +1,6 @@
+import MagneticLink from '../components/MagneticLink'
 import PointerText from '../components/PointerText'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { projects } from '../data/portfolio'
 import ProjectCover from '../components/ProjectCover'
 import { useLayoutEffect, useRef } from 'react'
@@ -17,6 +18,15 @@ export default function ProjectPage() {
     const element = pin.current
     if (!element || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const context = gsap.context(() => {
+      if (!document.documentElement.hasAttribute('data-project-transition')) {
+        gsap.from('.detail__category, .detail__overlay h1, .detail__summary, .detail__back--thumbnail', {
+          opacity: 0,
+          y: 12,
+          duration: 0.38,
+          stagger: 0.06,
+          clearProps: 'opacity,transform',
+        })
+      }
       ScrollTrigger.create({
         trigger: element,
         pin: element,
@@ -36,9 +46,9 @@ export default function ProjectPage() {
         <h1 tabIndex={-1} data-wave="title">
           <PointerText>페이지를 찾을 수 없습니다</PointerText>
         </h1>
-        <Link to="/#works">
+        <MagneticLink to="/#works">
           <PointerText>← Back to list</PointerText>
-        </Link>
+        </MagneticLink>
       </main>
     )
 
@@ -72,9 +82,9 @@ export default function ProjectPage() {
         <div className="detail__visual">
           <ProjectCover project={project} />
           <div className="detail__shade" />
-          <Link className="detail__back detail__back--thumbnail" to={`/#card-${project.slug}`}>
+          <MagneticLink className="detail__back detail__back--thumbnail" to={`/#card-${project.slug}`}>
             <PointerText>← Back to list</PointerText>
-          </Link>
+          </MagneticLink>
           <div className="detail__overlay">
             <p className="detail__category">
               <PointerText>
@@ -83,7 +93,7 @@ export default function ProjectPage() {
               </PointerText>
             </p>
             <h1 tabIndex={-1}>
-              <PointerText>{project.title}</PointerText>
+              <PointerText keepWords>{project.title}</PointerText>
             </h1>
             <p className="detail__summary">
               <PointerText>{project.summary}</PointerText>
@@ -144,9 +154,9 @@ export default function ProjectPage() {
             </a>
           )}
         </nav>
-        <Link className="detail__back" to={`/#card-${project.slug}`}>
+        <MagneticLink className="detail__back" to={`/#card-${project.slug}`}>
           <PointerText>← Back to list</PointerText>
-        </Link>
+        </MagneticLink>
       </article>
     </main>
   )

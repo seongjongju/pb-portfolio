@@ -1,4 +1,11 @@
-import { Link } from 'react-router'
+import MagneticLink from '../components/MagneticLink'
+
+const letters = (text: string) =>
+  Array.from(text, (letter, index) => (
+    <span className="hero__letter-mask" key={index}>
+      <span className="hero__letter">{letter}</span>
+    </span>
+  ))
 
 export default function Hero() {
   return (
@@ -16,22 +23,23 @@ export default function Hero() {
         </span>
       </header>
       <h1 id="hero-title" aria-label="SEONGJONGJU" lang="en">
-        <span>SEONG</span>
+        <span>{letters('SEONG')}</span>
         <span>
-          J
+          {letters('J')}
           <span className="hero__portal">
-            <i />O
+            <i />
+            {letters('O')}
           </span>
-          NGJU
+          {letters('NGJU')}
         </span>
       </h1>
       <div className="hero__footer">
         <span>
           성종주 <span aria-hidden="true">/</span> 웹 퍼블리셔
         </span>
-        <Link to="/#works">
+        <MagneticLink to="/#works">
           View work <span aria-hidden="true">↘</span>
-        </Link>
+        </MagneticLink>
       </div>
     </section>
   )

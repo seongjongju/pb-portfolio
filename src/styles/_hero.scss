@@ -41,9 +41,6 @@
   a {
     text-decoration: none;
   }
-  a:hover {
-    text-decoration: underline;
-  }
   a span {
     margin-left: 0.35rem;
   }
@@ -56,8 +53,9 @@
   letter-spacing: -0.066em;
   padding-right: 0.066em;
   transform-origin: 0 0;
+  text-align: center;
   > span {
-    display: inline-block;
+    display: block;
   }
 }
 .hero__portal {
@@ -66,14 +64,6 @@
     display: inline-block;
     width: 0;
     height: 0;
-  }
-}
-@media (max-aspect-ratio: 1/1) {
-  .hero h1 {
-    text-align: center;
-    > span {
-      display: block;
-    }
   }
 }
 @media (max-width: 60.5rem) {

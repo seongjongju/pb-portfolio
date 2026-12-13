@@ -34,6 +34,9 @@ function foregroundFor(background: string) {
 export function mountPageScroll() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null
   const lenis = new Lenis({ autoRaf: false, smoothWheel: true, syncTouch: false })
+  const unlock = () => lenis.start()
+  if (document.documentElement.hasAttribute('data-intro')) lenis.stop()
+  window.addEventListener('portfolio:intro-complete', unlock)
   let viewportTimer = 0
   let viewportHeight = window.visualViewport?.height ?? innerHeight
   function viewportResized() {
@@ -70,6 +73,7 @@ export function mountPageScroll() {
   return {
     lenis,
     dispose() {
+      window.removeEventListener('portfolio:intro-complete', unlock)
       clearTimeout(viewportTimer)
       window.visualViewport?.removeEventListener('resize', viewportResized)
       gsap.ticker.remove(tick)

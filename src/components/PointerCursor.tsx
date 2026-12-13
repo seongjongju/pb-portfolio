@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-export default function PointerCursor({ detailPage }: { detailPage: boolean }) {
+export default function PointerCursor() {
   const cursor = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
@@ -10,15 +10,7 @@ export default function PointerCursor({ detailPage }: { detailPage: boolean }) {
     let present = false
 
     function update() {
-      const about = document.getElementById('about')
-      const visible =
-        media.matches &&
-        present &&
-        (detailPage ||
-          !about ||
-          (about.dataset.scroll
-            ? window.scrollY >= Number(about.dataset.scroll)
-            : about.getBoundingClientRect().top <= 0))
+      const visible = media.matches && present
       element!.dataset.visible = String(visible)
       document.documentElement.toggleAttribute('data-custom-cursor', visible)
     }
@@ -58,7 +50,7 @@ export default function PointerCursor({ detailPage }: { detailPage: boolean }) {
       document.documentElement.removeEventListener('pointerleave', leave)
       document.documentElement.removeAttribute('data-custom-cursor')
     }
-  }, [detailPage])
+  }, [])
 
   return <span ref={cursor} className="pointer-cursor" aria-hidden="true" />
 }
