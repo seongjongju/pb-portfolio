@@ -70,7 +70,13 @@ export default function PageNavigation() {
       bar!.setAttribute('aria-valuenow', String(Math.round(progress * 100)))
       let active: string = 'hero'
       for (const target of targets)
-        if (target && target.getBoundingClientRect().top <= root.clientHeight * 0.38) active = target.id
+        if (
+          target &&
+          (target.dataset.scroll
+            ? Number(target.dataset.scroll) - window.scrollY <= 1
+            : target.getBoundingClientRect().top <= root.clientHeight * 0.38)
+        )
+          active = target.id
       setCurrent(limit > 0 && window.scrollY >= limit - 1 ? 'contact' : active)
     }
     const schedule = () => {

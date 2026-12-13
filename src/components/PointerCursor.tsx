@@ -6,12 +6,19 @@ export default function PointerCursor({ detailPage }: { detailPage: boolean }) {
   useEffect(() => {
     const element = cursor.current
     const media = matchMedia('(hover: hover) and (pointer: fine)')
-    if (!element || !media.matches) return
+    if (!element) return
     let present = false
 
     function update() {
-      const hero = document.getElementById('hero')
-      const visible = present && (detailPage || !hero || hero.getBoundingClientRect().bottom <= 0)
+      const about = document.getElementById('about')
+      const visible =
+        media.matches &&
+        present &&
+        (detailPage ||
+          !about ||
+          (about.dataset.scroll
+            ? window.scrollY >= Number(about.dataset.scroll)
+            : about.getBoundingClientRect().top <= 0))
       element!.dataset.visible = String(visible)
       document.documentElement.toggleAttribute('data-custom-cursor', visible)
     }
@@ -33,6 +40,7 @@ export default function PointerCursor({ detailPage }: { detailPage: boolean }) {
       update()
     }
 
+    media.addEventListener('change', leave)
     window.addEventListener('pointermove', move, { passive: true })
     window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
@@ -41,6 +49,7 @@ export default function PointerCursor({ detailPage }: { detailPage: boolean }) {
     document.documentElement.addEventListener('pointerleave', leave)
     update()
     return () => {
+      media.removeEventListener('change', leave)
       window.removeEventListener('pointermove', move)
       window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)

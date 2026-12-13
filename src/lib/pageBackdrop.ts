@@ -1,12 +1,5 @@
-// Read the rendered page in viewport coordinates, including browser line
-// breaks. The same coordinates are used for the sticky Hero and for the lens.
-export function createPagePainter(ctx: CanvasRenderingContext2D, invalidate: () => void) {
+export function paintSurface(ctx: CanvasRenderingContext2D, element: HTMLElement, tile: DOMRect) {
   const range = document.createRange()
-  const artwork = new Map<
-    HTMLElement,
-    { width: number; height: number; image: HTMLImageElement; readable: boolean }
-  >()
-
   function drawText(node: Text, style: CSSStyleDeclaration, underline: boolean) {
     if (!node.data.trim()) return
     ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
@@ -41,70 +34,12 @@ export function createPagePainter(ctx: CanvasRenderingContext2D, invalidate: () 
     }
   }
 
-  function drawArtwork(element: HTMLElement, box: DOMRect) {
-    // Let the browser rasterize the actual gradients, rotations and shadows.
-    // A cover needs a new bitmap only when its layout size changes.
-    const width = Math.ceil(box.width),
-      height = Math.ceil(box.height)
-    let cached = artwork.get(element)
-    if (!cached || cached.width !== width || cached.height !== height) {
-      const copy = element.cloneNode(true) as HTMLElement
-      const originals = [element, ...element.querySelectorAll('i')]
-      const copies = [copy, ...copy.querySelectorAll('i')]
-      originals.forEach((original, index) => {
-        const style = getComputedStyle(original)
-        for (const prop of [
-          'display',
-          'box-sizing',
-          'position',
-          'overflow',
-          'width',
-          'height',
-          'top',
-          'left',
-          'background',
-          'border-radius',
-          'box-shadow',
-          'translate',
-          'transform',
-          'transform-origin',
-        ]) {
-          copies[index].style.setProperty(prop, style.getPropertyValue(prop))
-        }
-      })
-      const html = new XMLSerializer().serializeToString(copy)
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject width="100%" height="100%">${html}</foreignObject></svg>`
-      const image = new Image()
-      const entry = { width, height, image, readable: false }
-      image.onload = () => {
-        // Some browsers restrict pixel access to SVG containing styled HTML.
-        // Check once, away from the shared WebGL texture.
-        const probe = document.createElement('canvas')
-        probe.width = probe.height = 1
-        const sample = probe.getContext('2d')
-        if (!sample) return
-        try {
-          sample.drawImage(image, 0, 0, 1, 1)
-          entry.readable = sample.getImageData(0, 0, 1, 1).data[3] > 0
-        } catch {
-          entry.readable = false
-        }
-        invalidate()
-      }
-      image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
-      cached = entry
-      artwork.set(element, cached)
-    }
-    if (cached.readable) ctx.drawImage(cached.image, box.left, box.top)
-    else ctx.clearRect(box.left, box.top, box.width, box.height)
-  }
-
   function paint(element: HTMLElement, tile: DOMRect, underlined = false) {
     const box = element.getBoundingClientRect()
     if (box.right <= tile.left || box.left >= tile.right || box.bottom <= tile.top || box.top >= tile.bottom)
       return
     const style = getComputedStyle(element)
-    if (style.visibility === 'hidden' || Number(style.opacity) === 0) return
+    if (style.visibility === 'hidden') return
     const { left, top, width, height } = box
     if (style.backgroundColor !== 'rgba(0, 0, 0, 0)') {
       ctx.fillStyle = style.backgroundColor
@@ -117,10 +52,6 @@ export function createPagePainter(ctx: CanvasRenderingContext2D, invalidate: () 
       if (side === 'top' || side === 'bottom')
         ctx.fillRect(left, side === 'top' ? top : box.bottom - size, width, size)
       else ctx.fillRect(side === 'left' ? left : box.right - size, top, size, height)
-    }
-    if (element.matches('.cover[data-art]')) {
-      drawArtwork(element, box)
-      return
     }
     if (element instanceof HTMLImageElement) {
       if (!element.naturalWidth || !element.complete) return
@@ -158,12 +89,5 @@ export function createPagePainter(ctx: CanvasRenderingContext2D, invalidate: () 
       else if (child instanceof HTMLElement) paint(child, tile, underline)
     }
   }
-  return {
-    paint,
-    drawText,
-    dispose() {
-      for (const { image } of artwork.values()) image.onload = null
-      artwork.clear()
-    },
-  }
+  paint(element, tile)
 }

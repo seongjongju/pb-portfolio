@@ -4,6 +4,18 @@ import { useLayoutEffect } from 'react'
 
 gsap.registerPlugin(ScrollTrigger)
 
+// Sticky content moves in document coordinates. Measure from its scroll anchor.
+function revealTop(target: HTMLElement) {
+  const section = target.closest<HTMLElement>('#works, #cases')
+  const top = target.getBoundingClientRect().top
+  if (!section?.dataset.scroll) return top + window.scrollY
+  const offset = top - section.getBoundingClientRect().top
+  const anchor = Number(section.dataset.scroll)
+  if (section.id === 'works' && offset < innerHeight * 0.88)
+    return section.parentElement!.getBoundingClientRect().top + window.scrollY + offset
+  return anchor + offset
+}
+
 export function useSectionMotion(routeKey: string) {
   useLayoutEffect(() => {
     const root = document.querySelector<HTMLElement>('#main, .detail')
@@ -33,9 +45,11 @@ export function useSectionMotion(routeKey: string) {
           const timeline = gsap.timeline({
             scrollTrigger: {
               trigger: target,
-              start: 'top 88%',
+              start: target.closest('#works, #cases')
+                ? () => revealTop(target) - innerHeight * 0.88
+                : 'top 88%',
               end: () => {
-                const top = target.getBoundingClientRect().top + window.scrollY
+                const top = revealTop(target)
                 const maxScroll = Math.max(
                   0,
                   document.documentElement.scrollHeight - document.documentElement.clientHeight,
@@ -77,7 +91,11 @@ export function useSectionMotion(routeKey: string) {
               y: 0,
               duration: 0.65,
               ease: 'power3.out',
-              scrollTrigger: { trigger: card, start: 'top 88%', toggleActions: 'play none none reverse' },
+              scrollTrigger: {
+                trigger: card,
+                start: card.closest('#works') ? () => revealTop(card) - innerHeight * 0.88 : 'top 88%',
+                toggleActions: 'play none none reverse',
+              },
             },
           )
         }

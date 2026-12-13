@@ -66,7 +66,7 @@
   }
 }
 @layer layout {
-  .band:not(.hero__frame) {
+  .band {
     padding: clamp(4rem, 8vw, 8rem) var(--gutter);
   }
   .about,
@@ -105,8 +105,7 @@
     display: inline-block;
   }
   @media (prefers-reduced-motion: no-preference) {
-    [data-wave] .pointer-text__reveal,
-    [data-revealing] .hero__reveal {
+    [data-wave] .pointer-text__reveal {
       --reveal-y: 115%;
       transform: translateY(var(--reveal-y));
     }
@@ -227,10 +226,17 @@
     background: white;
     color: #454540;
   }
+  .about,
   .contact {
-    background: var(--page-background);
-    color: var(--page-foreground);
-    padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+    min-height: 100dvh;
+    background: var(--color-charcoal);
+    color: var(--color-paper);
+    align-content: center;
+    padding-block: max(5.5rem, env(safe-area-inset-top)) calc(6rem + env(safe-area-inset-bottom));
+  }
+  .contact {
+    display: grid;
+    justify-items: start;
   }
   .contact__title {
     width: 100%;
@@ -384,9 +390,7 @@
   .cases__comparison figure {
     padding: 1.25rem;
   }
-  .contact {
-    padding-bottom: calc(8rem + env(safe-area-inset-bottom));
-  }
+
   .contact__title {
     font-size: clamp(3.45rem, 17vw, 6.2rem);
     letter-spacing: -0.1em;
@@ -406,6 +410,7 @@
     gap: 0.65rem;
   }
 }
+
 @media (min-width: 48rem) and (max-width: 63.99rem) {
   .about,
   .cases__study {

@@ -34,6 +34,25 @@ function foregroundFor(background: string) {
 export function mountPageScroll() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null
   const lenis = new Lenis({ autoRaf: false, smoothWheel: true, syncTouch: false })
+  let viewportTimer = 0
+  let viewportHeight = window.visualViewport?.height ?? innerHeight
+  function viewportResized() {
+    if (!matchMedia('(max-width: 60.5rem), (hover: none), (pointer: coarse)').matches) return
+    clearTimeout(viewportTimer)
+    viewportTimer = window.setTimeout(() => {
+      if (ScrollTrigger.isScrolling()) {
+        viewportResized()
+        return
+      }
+      const height = window.visualViewport?.height ?? innerHeight
+      if (Math.abs(height - viewportHeight) < 2) return
+      viewportHeight = height
+      lenis.resize()
+      ScrollTrigger.refresh()
+      ScrollTrigger.update()
+    }, 200)
+  }
+  window.visualViewport?.addEventListener('resize', viewportResized)
   const tick = (time: number) => {
     if (!document.hidden) lenis.raf(time * 1000)
   }
@@ -51,6 +70,8 @@ export function mountPageScroll() {
   return {
     lenis,
     dispose() {
+      clearTimeout(viewportTimer)
+      window.visualViewport?.removeEventListener('resize', viewportResized)
       gsap.ticker.remove(tick)
       document.removeEventListener('click', cancelGlide, true)
       window.removeEventListener('popstate', cancelGlide)
@@ -63,11 +84,8 @@ export function mountPageScroll() {
 export function mountPageBackground(main: HTMLElement) {
   const root = document.documentElement
   const targets = [
-    { id: 'about', background: '#f5f4f0' },
-    { id: 'publishing', background: '#f5f4f0' },
     { id: 'projects', background: '#151515' },
     { id: 'cases', background: '#e2e1d9' },
-    { id: 'contact', background: '#151515' },
   ].flatMap((stage) => {
     const element = main.querySelector<HTMLElement>(`#${stage.id}`)
     return element ? [{ ...stage, element }] : []
@@ -79,20 +97,18 @@ export function mountPageBackground(main: HTMLElement) {
     const y = window.scrollY
     const maxScroll = Math.max(0, root.scrollHeight - root.clientHeight)
     const ranges = targets.map((stage) => {
-      const top = stage.element.getBoundingClientRect().top + y
+      const top =
+        stage.id === 'cases'
+          ? stage.element.parentElement!.getBoundingClientRect().top + y
+          : stage.element.getBoundingClientRect().top + y
       const height = stage.element.offsetHeight
       const duration = Math.min(innerHeight * 0.52, Math.max(1, height * 0.55))
       const lead = innerHeight * 0.78
       const start = top - lead
       return { ...stage, top, start, duration, endLimit: top }
     })
-    const last = ranges.at(-1)
-    if (last) {
-      last.start = Math.min(last.start, maxScroll - last.duration)
-      last.endLimit = maxScroll
-    }
 
-    let previous = { background: '#151515' }
+    let previous = { background: '#f5f4f0' }
     let previousEnd = 0
     for (const [index, stage] of ranges.entries()) {
       const start = Math.max(stage.start, previousEnd)

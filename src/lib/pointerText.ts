@@ -15,7 +15,7 @@ function strength(element: HTMLElement) {
   if (element.closest('.pill')) return [80, 3]
   if (element.closest('.work h4, .project-index__title')) return [150, 15]
   if (element.closest('.display, [data-wave="title"]')) return [200, 25]
-  if (element.closest('.hero__header, .hero__footer, .page-nav, button, a')) return [80, 5]
+  if (element.closest('.page-nav, button, a')) return [80, 5]
   return [100, 5]
 }
 
@@ -50,7 +50,7 @@ export function mountPointerText(root: HTMLElement) {
   function refresh() {
     for (const element of root.querySelectorAll<HTMLElement>('.pointer-text__letter')) {
       if (letters.has(element)) continue
-      if (element.closest('.pill')) continue
+      if (element.closest('.pill, .about, .contact')) continue
       const [radius, max] = strength(element)
       letters.set(element, { element, x: 0, y: 0, vx: 0, vy: 0, cx: 0, cy: 0, radius, max, visible: false })
     }
@@ -93,7 +93,6 @@ export function mountPointerText(root: HTMLElement) {
       } else settling = true
       item.element.style.translate = item.x || item.y ? `${item.x.toFixed(2)}px ${item.y.toFixed(2)}px` : ''
     }
-    root.dispatchEvent(new Event('pointer-text-motion'))
     if (settling) frame = requestAnimationFrame(tick)
     else last = 0
   }
