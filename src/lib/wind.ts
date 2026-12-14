@@ -23,12 +23,11 @@ uniform sampler2D grain;
 uniform vec2 viewport;
 float noise(vec2 p) {return texture2D(grain, p/256.).r-.5;}
 float erosion(vec2 uv) {
-  vec2 p=uv*viewport/min(viewport.x,viewport.y);
-  p.y-=.38*p.x;
-  p+=vec2(noise(p*3.),noise(p*3.+7.5))*.13;
-  float n=noise(p*5.)*.13+noise(p*13.)*.08+noise(p*36.)*.05+
+  vec2 p=(uv-.5)*viewport/min(viewport.x,viewport.y);
+  float radius=length(p)/length(viewport/min(viewport.x,viewport.y)*.5);
+  float n=noise(p*5.)*.11+noise(p*13.)*.075+noise(p*36.)*.05+
           noise(p*92.)*.034+noise(p*320.)*.032;
-  return clamp(.02+dot(1.-uv,vec2(.42,.34))+n,.002,.795);
+  return clamp(radius+n,.002,.98);
 }`
 
 const fragment =
@@ -55,10 +54,12 @@ void main(){
   if(age<0.||age>=1.){gl_Position=vec4(2.,2.,0.,1.);gl_PointSize=1.;return;}
   float dust=step(.28,seed.y);
   float span=mix(5.+seed.y*38.,1.+seed.z*2.4,dust);
+  vec2 radialVector=(origin-.5)*viewport;
+  vec2 radial=radialVector/max(length(radialVector),.0001);
   float distance=age*(.55+.45*age)*(.13+.54*seed.x);
   float curl=sin(age*5.+origin.x*16.+seed.z*2.)*age;
-  vec2 shift=vec2(distance, distance*(.34+.55*seed.z))+vec2(-.06,.10)*curl;
-  shift*=min(viewport.x,viewport.y)/viewport;
+  vec2 tangent=vec2(-radial.y,radial.x);
+  vec2 shift=(radial*distance+tangent*curl*(.025+.04*seed.z))*min(viewport.x,viewport.y)/viewport;
   float angle=seed.z*6.28+(seed.y-.5)*age*9.;
   drift=vec4(angle,span,(1.-age*age)*(.5+.5*seed.z),dust);
   gl_Position=vec4((origin+shift)*2.-1.,0.,1.);

@@ -41,6 +41,23 @@
   a {
     text-decoration: none;
   }
+  .hero__work-link {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    &:hover {
+      background: transparent;
+    }
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 4px;
+      box-shadow: none;
+    }
+  }
   a span {
     margin-left: 0.35rem;
   }
@@ -48,10 +65,10 @@
 .hero h1 {
   position: relative;
   width: max-content;
-  font: 400 12vw/0.85 var(--font-display);
+  font: 400 11vw/0.9 var(--font-display);
   white-space: nowrap;
-  letter-spacing: -0.066em;
-  padding-right: 0.066em;
+  letter-spacing: -0.075em;
+  padding-right: 0.075em;
   transform-origin: 0 0;
   text-align: center;
   > span {

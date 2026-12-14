@@ -102,6 +102,21 @@ export function useSectionMotion(routeKey: string) {
           const selected = document.documentElement.dataset.projectTransition
           if (entering && selected && card.firstElementChild?.id === 'card-' + selected) reveal.progress(1)
         }
+        const backdrop = root!.querySelector<HTMLElement>('.works__backdrop')
+        if (backdrop)
+          gsap
+            .timeline({
+              scrollTrigger: {
+                trigger: '#works',
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.35,
+                invalidateOnRefresh: true,
+              },
+            })
+            .fromTo(backdrop, { opacity: 0 }, { opacity: 1, duration: 0.1, ease: 'none' })
+            .to(backdrop, { opacity: 1, duration: 0.8, ease: 'none' })
+            .to(backdrop, { opacity: 0, duration: 0.1, ease: 'none' })
       }, root!)
       ScrollTrigger.refresh()
     }

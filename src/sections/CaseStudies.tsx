@@ -6,9 +6,6 @@ export default function CaseStudies() {
     <section tabIndex={-1} id="cases" className="cases band" aria-labelledby="cases-title">
       <h2 className="display" id="cases-title" lang="en" data-wave="title">
         <PointerText>CASE STUDIES</PointerText>
-        <span className="display__dot">
-          <PointerText>.</PointerText>
-        </span>
       </h2>
       {caseStudies.map((study) => (
         <article className="cases__study" key={study.id}>

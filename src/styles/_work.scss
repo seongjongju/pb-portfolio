@@ -2,7 +2,30 @@
   color: var(--page-foreground);
   border-top: 1px solid #c5c3bd;
 }
+#works {
+  color: #000;
+}
+#projects {
+  color: var(--page-foreground);
+  border-top-color: transparent;
+}
+.works__backdrop {
+  position: sticky;
+  z-index: 0;
+  top: 50dvh;
+  width: max-content;
+  margin: 0 calc(0px - var(--gutter)) -0.85em;
+  transform: translateY(-50%);
+  color: #e5e5e5;
+  font-size: 100px;
+  line-height: 0.85;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .works__group {
+  position: relative;
+  z-index: 1;
   margin-top: clamp(3rem, 7vw, 7rem);
 }
 .works__label {
@@ -52,7 +75,7 @@
   }
   p,
   small {
-    color: #53534d;
+    color: inherit;
   }
 }
 .works__grid > li:nth-child(5n + 1) {

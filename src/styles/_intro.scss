@@ -110,6 +110,7 @@ html[data-intro='reveal'] .hero__letter {
 }
 .hero__letter {
   display: inline-block;
+  white-space: pre;
 }
 .hero[data-intro-revealed] h1 > span {
   animation: none;

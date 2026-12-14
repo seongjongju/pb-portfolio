@@ -88,7 +88,7 @@ export function mountPageScroll() {
 export function mountPageBackground(main: HTMLElement) {
   const root = document.documentElement
   const targets = [
-    { id: 'projects', background: '#151515' },
+    { id: 'projects', background: '#000' },
     { id: 'cases', background: '#e2e1d9' },
   ].flatMap((stage) => {
     const element = main.querySelector<HTMLElement>(`#${stage.id}`)
@@ -112,7 +112,7 @@ export function mountPageBackground(main: HTMLElement) {
       return { ...stage, top, start, duration, endLimit: top }
     })
 
-    let previous = { background: '#f5f4f0' }
+    let previous = { background: '#fff' }
     let previousEnd = 0
     for (const [index, stage] of ranges.entries()) {
       const start = Math.max(stage.start, previousEnd)

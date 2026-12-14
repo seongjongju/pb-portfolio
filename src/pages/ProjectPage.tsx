@@ -46,8 +46,8 @@ export default function ProjectPage() {
         <h1 tabIndex={-1} data-wave="title">
           <PointerText>페이지를 찾을 수 없습니다</PointerText>
         </h1>
-        <MagneticLink to="/#works">
-          <PointerText>← Back to list</PointerText>
+        <MagneticLink className="detail__back" to="/#works">
+          ← Back to list
         </MagneticLink>
       </main>
     )
@@ -83,7 +83,7 @@ export default function ProjectPage() {
           <ProjectCover project={project} />
           <div className="detail__shade" />
           <MagneticLink className="detail__back detail__back--thumbnail" to={`/#card-${project.slug}`}>
-            <PointerText>← Back to list</PointerText>
+            ← Back to list
           </MagneticLink>
           <div className="detail__overlay">
             <p className="detail__category">
@@ -155,7 +155,7 @@ export default function ProjectPage() {
           )}
         </nav>
         <MagneticLink className="detail__back" to={`/#card-${project.slug}`}>
-          <PointerText>← Back to list</PointerText>
+          ← Back to list
         </MagneticLink>
       </article>
     </main>

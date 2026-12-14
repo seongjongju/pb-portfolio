@@ -63,7 +63,8 @@ export function mountCinema() {
         end = 0,
         scale = 1,
         closingStart = 0,
-        contactRead = 0
+        contactRead = 0,
+        contactRevealDistance = 0
       const mobile = matchMedia('(max-width:60.5rem),(hover:none),(pointer:coarse)')
       let lastLimit = 0,
         restoreFrame = 0
@@ -72,6 +73,17 @@ export function mountCinema() {
       let requested = false
       let previous: HTMLElement | undefined
       let hole: ReturnType<typeof counter>
+      let contactReveal: gsap.core.Timeline | undefined
+      const contactTitleMask = contact.querySelector<HTMLElement>('.contact__title-mask')!
+      const contactFooter = contact.querySelector<HTMLElement>('.contact__footer')!
+      if (motion) {
+        gsap.set(contactTitleMask, { yPercent: -110 })
+        gsap.set(contactFooter, { autoAlpha: 0 })
+        contactReveal = gsap
+          .timeline({ paused: true })
+          .to(contactTitleMask, { yPercent: 0, duration: 1.2, ease: 'power3.out' })
+          .to(contactFooter, { autoAlpha: 1, duration: 0.45, ease: 'power3.out' }, 1.2)
+      }
       function measure() {
         title.style.fontSize = '100px'
         const width = frame.clientWidth
@@ -97,8 +109,9 @@ export function mountCinema() {
         )
         closingStart = Math.round(closing.getBoundingClientRect().top + window.scrollY)
         contactRead = Math.max(0, contact.offsetHeight - height)
+        contactRevealDistance = innerHeight * 0.6
         closing.style.setProperty('--read', contactRead + 'px')
-        contact.dataset.scroll = String(Math.ceil(closingStart + wind))
+        contact.dataset.scroll = String(Math.ceil(closingStart + wind + contactRevealDistance))
         engine?.invalidate()
       }
       function renderOpening(y: number) {
@@ -137,8 +150,10 @@ export function mountCinema() {
         if (y <= end || opening.dataset.stage !== 'done') renderOpening(y)
         const dissolve = clamp((y - end + wind) / wind)
         const assembly = clamp((y - closingStart) / wind)
+        const reveal = clamp((y - closingStart - wind) / contactRevealDistance)
         closing.toggleAttribute('data-ready', assembly === 1)
-        contact.style.transform = `translateY(${-Math.min(contactRead, Math.max(0, y - closingStart - wind))}px)`
+        contactReveal?.progress(reveal, true)
+        contact.style.transform = `translateY(${-Math.min(contactRead, Math.max(0, y - closingStart - wind - contactRevealDistance))}px)`
         const target =
           dissolve > 0 && dissolve < 1 ? about : assembly > 0 && assembly < 1 ? contact : undefined
         if (previous && previous !== target) {
@@ -219,7 +234,7 @@ export function mountCinema() {
           else measure()
         }
       }
-      document.fonts.load('100px "Archivo Black"', 'SEONGJONGJU').then(loaded, loaded)
+      document.fonts.load('100px "Archivo Black"', 'MAKE THE WEB MOVE').then(loaded, loaded)
       document.fonts.addEventListener('loadingdone', loaded)
       mobile.addEventListener('change', loaded)
       if (!motion) window.addEventListener('resize', measure)
@@ -234,6 +249,7 @@ export function mountCinema() {
         document.removeEventListener('visibilitychange', render)
         window.removeEventListener('portfolio:intro-complete', render)
         document.removeEventListener('focusin', focusLink)
+        contactReveal?.kill()
         canvas.hidden = true
         engine?.dispose()
         for (const element of [title, hero, opening, about, closing, contact])

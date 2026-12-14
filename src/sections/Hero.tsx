@@ -17,27 +17,25 @@ export default function Hero() {
           ))}
         </svg>
         <span>
-          Web Publisher
-          <br />
-          Portfolio
+          SEONGJONGJU
         </span>
       </header>
-      <h1 id="hero-title" aria-label="SEONGJONGJU" lang="en">
-        <span>{letters('SEONG')}</span>
+      <h1 id="hero-title" aria-label="MAKE THE WEB MOVE" lang="en">
+        <span>{letters('MAKE THE')}</span>
         <span>
-          {letters('J')}
+          {letters('WEB M')}
           <span className="hero__portal">
             <i />
             {letters('O')}
           </span>
-          {letters('NGJU')}
+          {letters('VE')}
         </span>
       </h1>
       <div className="hero__footer">
         <span>
           성종주 <span aria-hidden="true">/</span> 웹 퍼블리셔
         </span>
-        <MagneticLink to="/#works">
+        <MagneticLink className="hero__work-link" to="/#works">
           View work <span aria-hidden="true">↘</span>
         </MagneticLink>
       </div>
