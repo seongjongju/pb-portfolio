@@ -34,11 +34,12 @@ const fragment =
   field +
   `
 uniform sampler2D surface;
+uniform float backgroundOnly;
 varying vec2 coord;
 void main(){
   float edge=erosion(coord)-progress;
   if(edge<-.002)discard;
-  gl_FragColor=vec4(texture2D(surface,coord).rgb,smoothstep(-.002,.002,edge));
+  gl_FragColor=vec4(mix(texture2D(surface,coord).rgb,vec3(0.),backgroundOnly),smoothstep(-.002,.002,edge));
 }`
 
 const particleVertex =
@@ -105,6 +106,7 @@ export function createWind(canvas: HTMLCanvasElement) {
   const uniforms = {
     grain: { value: grain },
     surface: { value: surface },
+    backgroundOnly: { value: 0 },
     progress: { value: 0 },
     viewport: { value: new Vector2() },
     density: { value: 1 },
@@ -160,6 +162,7 @@ export function createWind(canvas: HTMLCanvasElement) {
         geometry.setDrawRange(0, small ? count / 2 : count)
       }
       uniforms.progress.value = progress
+      uniforms.backgroundOnly.value = element.id === 'about' ? 1 : 0
       renderer.render(scene, camera)
       return true
     },

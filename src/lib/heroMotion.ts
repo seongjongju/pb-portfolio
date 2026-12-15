@@ -60,6 +60,7 @@ export function mountCinema() {
         view = 0,
         zoom = 0,
         wind = 0,
+        aboutFadeLength = 0,
         end = 0,
         scale = 1,
         closingStart = 0,
@@ -76,6 +77,7 @@ export function mountCinema() {
       let contactReveal: gsap.core.Timeline | undefined
       const contactTitleMask = contact.querySelector<HTMLElement>('.contact__title-mask')!
       const contactFooter = contact.querySelector<HTMLElement>('.contact__footer')!
+      const aboutContent = [about.querySelector<HTMLElement>(':scope > .display')!, about.querySelector<HTMLElement>(':scope > .about__body')!]
       if (motion) {
         gsap.set(contactTitleMask, { yPercent: -110 })
         gsap.set(contactFooter, { autoAlpha: 0 })
@@ -88,8 +90,18 @@ export function mountCinema() {
         title.style.fontSize = '100px'
         const width = frame.clientWidth
         const height = hero.clientHeight
-        const fit = Math.min((width * 0.94) / title.offsetWidth, (height * 0.55) / title.offsetHeight)
+        const header = hero.querySelector<HTMLElement>('.hero__header')!
+        const footer = hero.querySelector<HTMLElement>('.hero__footer')!
+        const top = header.offsetTop + header.offsetHeight + 20
+        const bottom = footer.offsetTop - 24
+        const wordWidth = Math.max(...Array.from(title.querySelectorAll<HTMLElement>('.hero__word'), word => word.offsetWidth))
+        const fit = Math.min(
+          (title.clientWidth - 6) / (wordWidth + 6),
+          Math.max(80, bottom - top) / (title.offsetHeight + 10),
+          width > 968 ? width * 0.0018 : Infinity,
+        )
         title.style.fontSize = 100 * fit + 'px'
+        title.style.top = (top + bottom) / 2 - height / 2 + 1 + 'px'
         if (!motion) return
         hole = counter(title)
         scale = 1.08 * Math.hypot(width / (2 * hole.rx), height / (2 * hole.ry))
@@ -101,6 +113,7 @@ export function mountCinema() {
         view = unit * (small ? 0.5 : 1)
         zoom = unit * (small ? 1.5 : 2)
         wind = unit * (small ? 1 : 1.5)
+        aboutFadeLength = height * 0.75
         about.dataset.scroll = String(Math.ceil(view + zoom))
         works.dataset.scroll = String(end)
         cases.parentElement!.style.setProperty('--cases-height', cases.offsetHeight + 'px')
@@ -148,6 +161,8 @@ export function mountCinema() {
             })
         }
         if (y <= end || opening.dataset.stage !== 'done') renderOpening(y)
+        const aboutFade = clamp((y - (end - wind - aboutFadeLength)) / aboutFadeLength)
+        for (const element of aboutContent) element.style.opacity = String(1 - aboutFade)
         const dissolve = clamp((y - end + wind) / wind)
         const assembly = clamp((y - closingStart) / wind)
         const reveal = clamp((y - closingStart - wind) / contactRevealDistance)
@@ -159,7 +174,7 @@ export function mountCinema() {
         if (previous && previous !== target) {
           previous.parentElement!.removeAttribute('data-mask')
           previous.parentElement!.style.removeProperty('--edge')
-          if (previous === contact) contact.style.removeProperty('opacity')
+          previous.style.removeProperty('opacity')
         }
         previous = target
         if (!target) {
@@ -254,6 +269,7 @@ export function mountCinema() {
         engine?.dispose()
         for (const element of [title, hero, opening, about, closing, contact])
           element.removeAttribute('style')
+        for (const element of aboutContent) element.style.removeProperty('opacity')
         previous?.parentElement!.removeAttribute('data-mask')
         cases.parentElement!.style.removeProperty('--cases-height')
         delete closing.dataset.ready

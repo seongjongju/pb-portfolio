@@ -31,17 +31,9 @@ export function useSectionMotion(routeKey: string) {
       if (!motion.matches) return
       context = gsap.context(() => {
         for (const target of root!.querySelectorAll<HTMLElement>('[data-wave]')) {
-          const letters = [...target.querySelectorAll<HTMLElement>('.pointer-text__reveal')]
-          if (!letters.length) continue
-          const lines = new Map<number, HTMLElement[]>()
-          if (target.dataset.wave === 'lines') {
-            for (const letter of letters) {
-              const box = letter.parentElement!.getBoundingClientRect()
-              const line = Math.round(box.top)
-              lines.set(line, [...(lines.get(line) ?? []), letter])
-            }
-          } else lines.set(0, letters)
-          const sequence = [...lines.values()]
+          const body = target.dataset.wave === 'lines'
+          const letters = body ? [] : [...target.querySelectorAll<HTMLElement>('.pointer-text__reveal')]
+          if (!body && !letters.length) continue
           const timeline = gsap.timeline({
             scrollTrigger: {
               trigger: target,
@@ -68,19 +60,17 @@ export function useSectionMotion(routeKey: string) {
               },
             },
           })
-          sequence.forEach((line, index) =>
-            timeline.to(
-              line,
-              {
-                '--reveal-y': '0%',
-                duration: 0.55,
-                stagger: 0.014,
-                ease: 'power3.out',
-              },
-              index * 0.12,
-            ),
-          )
-          timeline.set(target, { '--wave-overflow': 'visible' })
+          if (body) {
+            timeline.fromTo(target, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power3.out' })
+          } else {
+            timeline.to(letters, {
+              '--reveal-y': '0%',
+              duration: 0.55,
+              stagger: 0.014,
+              ease: 'power3.out',
+            })
+            timeline.set(target, { '--wave-overflow': 'visible' })
+          }
         }
         for (const card of root!.querySelectorAll<HTMLElement>('[data-card-reveal]')) {
           const reveal = gsap.fromTo(

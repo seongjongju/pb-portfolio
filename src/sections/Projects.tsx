@@ -31,7 +31,7 @@ export default function Projects() {
                             {project.contentStatus === 'sample' && ' · 샘플'}
                           </PointerText>
                         </small>
-                        <h4 data-wave="title">
+                        <h4 data-wave="lines">
                           <PointerText keepWords>{project.title}</PointerText>
                         </h4>
                         {project.role && (
@@ -71,7 +71,7 @@ export default function Projects() {
                     {String(index + 1).padStart(2, '0')}
                   </span>
                   <span className="project-index__main">
-                    <span className="project-index__title" data-wave="title">
+                    <span className="project-index__title" data-wave="lines">
                       <PointerText keepWords>{project.title}</PointerText>
                     </span>
                     <span className="project-index__description" data-wave="lines">

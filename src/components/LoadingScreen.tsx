@@ -32,6 +32,7 @@ export default function LoadingScreen({ onComplete }: { onComplete: () => void }
         /* Storage is optional. */
       }
       root.removeAttribute('data-intro')
+      gsap.set('.pill, .mobile-nav, .hero__outline', { clearProps: 'opacity,visibility,transform' })
       document
         .querySelectorAll<HTMLElement>('.hero__letter')
         .forEach((letter) => letter.style.removeProperty('transform'))
@@ -62,6 +63,10 @@ export default function LoadingScreen({ onComplete }: { onComplete: () => void }
       draw()
       status.textContent = '준비 완료'
       const duration = reduced ? 0.15 : small ? 1 : 1.5
+      if (!reduced) {
+        gsap.set('.pill, .mobile-nav', { autoAlpha: 0, y: 20 })
+        gsap.set('.hero__outline', { autoAlpha: 0 })
+      }
       root.dataset.intro = 'reveal'
       if (reduced) {
         exit = gsap.timeline({ onComplete: complete }).to(element, { opacity: 0, duration })
@@ -88,6 +93,9 @@ export default function LoadingScreen({ onComplete }: { onComplete: () => void }
           { yPercent: 0, duration: duration * 0.4, stagger: duration * 0.012, ease: 'power3.out' },
           duration * 0.44,
         )
+      exit
+        .to('.hero__outline', { autoAlpha: 1, duration: 0.75, ease: 'power3.out' }, duration * 0.44)
+        .to('.pill, .mobile-nav', { autoAlpha: 1, y: 0, duration: 0.75, ease: 'power3.out' }, duration * 0.55)
       exit.to({}, { duration: duration * 0.01 }, duration * 0.99)
     }
     function tick() {
@@ -131,6 +139,7 @@ export default function LoadingScreen({ onComplete }: { onComplete: () => void }
       clearTimeout(fallback)
       gsap.ticker.remove(tick)
       exit?.kill()
+      gsap.set('.pill, .mobile-nav, .hero__outline', { clearProps: 'opacity,visibility,transform' })
       gsap.killTweensOf(document.querySelectorAll('.hero__letter'))
       root.removeAttribute('data-intro')
       window.dispatchEvent(new Event('portfolio:intro-complete'))

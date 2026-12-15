@@ -21,14 +21,20 @@ export default function Hero() {
         </span>
       </header>
       <h1 id="hero-title" aria-label="MAKE THE WEB MOVE" lang="en">
-        <span>{letters('MAKE THE')}</span>
-        <span>
-          {letters('WEB M')}
-          <span className="hero__portal">
-            <i />
-            {letters('O')}
+        <span className="hero__row"><span className="hero__word">{letters('MAKE')}</span></span>
+        <span className="hero__row"><span className="hero__word">{letters('THE')}</span></span>
+        <span className="hero__row"><span className="hero__word">{letters('WEB')}</span></span>
+        <span className="hero__row">
+          <span className="hero__word hero__word--move">
+            <span className="hero__outline hero__outline--first" aria-hidden="true">MOVE</span>
+            <span className="hero__outline hero__outline--second" aria-hidden="true">MOVE</span>
+            {letters('M')}
+            <span className="hero__portal">
+              <i />
+              {letters('O')}
+            </span>
+            {letters('VE')}
           </span>
-          {letters('VE')}
         </span>
       </h1>
       <div className="hero__footer">

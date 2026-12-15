@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { TestAccount as TestAccountData } from '../types/portfolio'
+import { MagneticAnchor, MagneticButton } from './MagneticLink'
 
 export default function TestAccount({ account }: { account: TestAccountData }) {
   const [message, setMessage] = useState('')
@@ -19,9 +20,9 @@ export default function TestAccount({ account }: { account: TestAccountData }) {
   return (
     <div className="detail__account">
       <h3>{account.label}</h3>
-      <div><span>ID / Email: {idOrEmail}</span><button type="button" aria-label={`${account.label} ID 또는 Email 복사`} onClick={() => void copy(idOrEmail)}>복사</button></div>
-      <div><span>Password: {password}</span><button type="button" aria-label={`${account.label} Password 복사`} onClick={() => void copy(password)}>복사</button></div>
-      {account.visitUrl && <a href={account.visitUrl} target="_blank" rel="noreferrer">서비스 방문 ↗</a>}
+      <div><span>ID / Email: {idOrEmail}</span><MagneticButton className="detail__copy" type="button" aria-label={`${account.label} ID 또는 Email 복사`} onClick={() => void copy(idOrEmail)}>Copy</MagneticButton></div>
+      <div><span>Password: {password}</span><MagneticButton className="detail__copy" type="button" aria-label={`${account.label} Password 복사`} onClick={() => void copy(password)}>Copy</MagneticButton></div>
+      {account.visitUrl && <MagneticAnchor href={account.visitUrl} target="_blank" rel="noreferrer">Site ↗</MagneticAnchor>}
       <span className="detail__account-status" role="status">{message}</span>
     </div>
   )

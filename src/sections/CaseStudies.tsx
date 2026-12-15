@@ -9,8 +9,23 @@ export default function CaseStudies() {
       </h2>
       {caseStudies.map((study) => (
         <article className="cases__study" key={study.id}>
-          <div>
-            <h3 data-wave="title">
+          <div className="cases__comparison">
+            {[
+              { label: 'Before', picture: study.beforeImage },
+              { label: 'After', picture: study.afterImage },
+            ].map(({ label, picture }) => (
+              <figure key={label}>
+                <figcaption lang="en"><PointerText>{label}</PointerText></figcaption>
+                {picture ? (
+                  <img className="cases__image" src={picture.src} alt={picture.alt} loading="lazy" />
+                ) : (
+                  <div className="cases__image-placeholder" role="img" aria-label={`${label} 이미지 자리`} />
+                )}
+              </figure>
+            ))}
+          </div>
+          <div className="cases__content">
+            <h3 data-wave="lines">
               <PointerText>{study.title}</PointerText>
             </h3>
             <dl>
@@ -27,42 +42,6 @@ export default function CaseStudies() {
                 </div>
               ))}
             </dl>
-          </div>
-          <div className="cases__comparison">
-            {[
-              { label: 'Before', picture: study.beforeImage },
-              { label: 'After', picture: study.afterImage },
-            ].map(
-              ({ label, picture }, index) =>
-                (picture || study.id === 'sample-input-form') && (
-                  <figure key={label}>
-                    <figcaption lang="en">
-                      <PointerText>{label}</PointerText>
-                    </figcaption>
-                    {picture ? (
-                      <img src={picture.src} alt={picture.alt} />
-                    ) : (
-                      <div className="cases__field">
-                        {index === 1 && (
-                          <strong>
-                            <PointerText>이메일</PointerText>
-                          </strong>
-                        )}
-                        <span className="cases__value">
-                          <PointerText>
-                            {index === 0 ? '이메일을 입력하세요' : 'name@example.com'}
-                          </PointerText>
-                        </span>
-                        {index === 1 && (
-                          <small>
-                            <PointerText>이메일 주소 형식으로 입력해 주세요.</PointerText>
-                          </small>
-                        )}
-                      </div>
-                    )}
-                  </figure>
-                ),
-            )}
           </div>
         </article>
       ))}

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { useParams } from 'react-router'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import MagneticLink from '../components/MagneticLink'
+import MagneticLink, { MagneticAnchor } from '../components/MagneticLink'
 import PointerText from '../components/PointerText'
 import ProjectCover from '../components/ProjectCover'
 import TestAccount from '../components/TestAccount'
@@ -142,10 +142,9 @@ export default function ProjectPage() {
           {project.testAccounts.map((account) => <TestAccount key={account.label} account={account} />)}
         </section>}
         <nav className="detail__links" aria-label="프로젝트 링크">
-          {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noreferrer">{publishing ? '실제 사이트' : '서비스 방문'} ↗</a>}
-          {detail?.adminUrl && <a href={detail.adminUrl} target="_blank" rel="noreferrer">관리자 페이지 ↗</a>}
-          {detail?.itchUrl && <a href={detail.itchUrl} target="_blank" rel="noreferrer">itch.io ↗</a>}
-          {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noreferrer">GitHub ↗</a>}
+          {project.liveUrl && <MagneticAnchor href={project.liveUrl} target="_blank" rel="noreferrer">Site ↗</MagneticAnchor>}
+          {detail?.itchUrl && <MagneticAnchor href={detail.itchUrl} target="_blank" rel="noreferrer">itch.io ↗</MagneticAnchor>}
+          {project.githubUrl && <MagneticAnchor href={project.githubUrl} target="_blank" rel="noreferrer">GitHub ↗</MagneticAnchor>}
         </nav>
         <MagneticLink className="detail__back" to={`/#card-${project.slug}`}>← Back to list</MagneticLink>
       </article>

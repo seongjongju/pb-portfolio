@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ComponentPropsWithoutRef } from 'react'
 import { Link, type LinkProps } from 'react-router'
 import gsap from 'gsap'
 
-export default function MagneticLink({ className = '', ...props }: LinkProps) {
-  const ref = useRef<HTMLAnchorElement>(null)
+function useMagnetic<T extends HTMLElement>() {
+  const ref = useRef<T>(null)
   useEffect(() => {
     const element = ref.current!
     const media = matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)')
@@ -48,5 +48,20 @@ export default function MagneticLink({ className = '', ...props }: LinkProps) {
       element.style.removeProperty('transform')
     }
   }, [])
+  return ref
+}
+
+export function MagneticAnchor({ className = '', ...props }: ComponentPropsWithoutRef<'a'>) {
+  const ref = useMagnetic<HTMLAnchorElement>()
+  return <a ref={ref} className={className} {...props} />
+}
+
+export function MagneticButton({ className = '', ...props }: ComponentPropsWithoutRef<'button'>) {
+  const ref = useMagnetic<HTMLButtonElement>()
+  return <button ref={ref} className={`action-button ${className}`} {...props} />
+}
+
+export default function MagneticLink({ className = '', ...props }: LinkProps) {
+  const ref = useMagnetic<HTMLAnchorElement>()
   return <Link ref={ref} className={`action-button ${className}`} {...props} />
 }
