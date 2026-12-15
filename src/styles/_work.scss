@@ -217,20 +217,27 @@
     transform: none;
   }
   .project-index__row {
-    grid-template-columns: 2.25rem minmax(0, 1fr) 1.5rem;
+    grid-template-columns: minmax(0, 1fr) 1.5rem;
+    grid-template-areas:
+      'number arrow'
+      'main arrow'
+      'technologies arrow';
     gap: 0.55rem;
     padding-block: 1rem;
   }
   .project-index__number {
+    grid-area: number;
     font-size: 0.8rem;
   }
+  .project-index__main {
+    grid-area: main;
+  }
   .project-index__technologies {
-    grid-column: 2;
+    grid-area: technologies;
     font-size: 0.8rem;
   }
   .project-index__arrow {
-    grid-column: 3;
-    grid-row: 1 / span 2;
+    grid-area: arrow;
   }
 }
 @media (prefers-reduced-motion: reduce) {

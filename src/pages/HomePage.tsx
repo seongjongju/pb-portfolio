@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { mountCinema } from '../lib/heroMotion'
 import PointerText from '../components/PointerText'
 import MagneticLink from '../components/MagneticLink'
@@ -7,6 +7,14 @@ import { Link } from 'react-router'
 import PageNavigation from '../components/PageNavigation'
 import Projects from '../sections/Projects'
 import CaseStudies from '../sections/CaseStudies'
+import { skillGroups, timeline } from '../data/about'
+
+function SkillIcon({ name, icon }: { name: string; icon: string }) {
+  const [failed, setFailed] = useState(false)
+  return failed
+    ? <span className="about__skill-icon" aria-hidden="true">{name.slice(0, 2).toUpperCase()}</span>
+    : <img src={icon.startsWith('https://') ? icon : `https://cdn.simpleicons.org/${icon}`} alt="" loading="lazy" onError={() => setFailed(true)} />
+}
 
 export default function HomePage() {
   useLayoutEffect(mountCinema, [])
@@ -39,7 +47,10 @@ export default function HomePage() {
           const viewportHeight = window.visualViewport?.height ?? document.documentElement.clientHeight
           const lineHeight = title.offsetHeight
           if (!lineHeight) continue
-          const targetHeight = Math.min(viewportHeight * 0.58, (availableHeight * glyphHeight) / lineHeight)
+          const targetHeight = Math.min(
+            viewportHeight * (matchMedia('(max-width: 47.99rem)').matches ? 0.4 : 0.58),
+            (availableHeight * glyphHeight) / lineHeight,
+          )
           const scaleY = targetHeight / glyphHeight
           mask.style.height = `${lineHeight * scaleY}px`
           title.style.setProperty('--contact-title-scale-y', String(scaleY))
@@ -77,29 +88,39 @@ export default function HomePage() {
                 <PointerText>ABOUT</PointerText>
               </h2>
               <div className="about__body">
-                <p className="about__intro">
-                  <PointerText>웹 퍼블리셔 성종주입니다.</PointerText>
-                  <br />
-                  <PointerText>작업한 화면과 구현 과정을 소개합니다.</PointerText>
-                </p>
+                <p className="about__intro"><PointerText>사용자 경험과 웹의 완성도를 고민하는 웹 퍼블리셔입니다.</PointerText></p>
+                <p><PointerText>웹 퍼블리싱 실무 경험을 바탕으로 디자인 시안을 구현하고, HTML·CSS·JavaScript를 활용해 직관적이고 완성도 높은 웹 화면을 만듭니다.</PointerText></p>
+                <p><PointerText>작업할 때는 화면 구현뿐 아니라 이후 수정과 관리도 고려합니다. BEM 규칙을 활용한 CSS 작성과 명확한 폴더 구조를 통해 코드를 알아보기 쉽고 유지보수하기 편하게 작성하려고 합니다.</PointerText></p>
+                <p><PointerText>또한 React와 Next.js를 개인 프로젝트에 적용하며 프론트엔드 개발에 대한 이해도를 넓혀가고 있습니다.</PointerText></p>
                 <h3>
-                  <PointerText>경력</PointerText>
+                  <PointerText>경력 · 교육 · 자격증</PointerText>
                 </h3>
                 <ol className="about__timeline">
-                  <li>
-                    <PointerText>경력 상세는 공개 준비 중입니다.</PointerText>
-                  </li>
+                  {timeline.map((item) => (
+                    <li key={item.title}>
+                      <time><PointerText>{item.date}</PointerText></time>
+                      <strong><PointerText>{item.title}</PointerText></strong>
+                      {item.subtitle && <p><PointerText>{item.subtitle}</PointerText></p>}
+                      {item.details.length > 0 && <ul>{item.details.map((detail) => <li key={detail}><PointerText>{detail}</PointerText></li>)}</ul>}
+                    </li>
+                  ))}
                 </ol>
                 <h3 lang="en">
-                  <PointerText>Skills</PointerText>
+                  <PointerText>SKILLS</PointerText>
                 </h3>
-                <p>
-                  <PointerText>포트폴리오 구현 기술</PointerText>
-                </p>
-                <ul className="about__skills">
-                  {['HTML', 'SCSS', 'TypeScript', 'React'].map((skill) => (
-                    <li key={skill}>
-                      <PointerText>{skill}</PointerText>
+                <ul className="about__skill-groups">
+                  {skillGroups.map((group) => (
+                    <li key={group.title}>
+                      <h4><PointerText>{group.title}</PointerText></h4>
+                      <p><PointerText>{group.description}</PointerText></p>
+                      <ul className="about__skills">
+                        {group.skills.map(([name, icon]) => (
+                          <li key={name}>
+                            <SkillIcon name={name} icon={icon} />
+                            <PointerText>{name}</PointerText>
+                          </li>
+                        ))}
+                      </ul>
                     </li>
                   ))}
                 </ul>
@@ -119,12 +140,12 @@ export default function HomePage() {
                   </h2>
                 </div>
                 <div className="contact__footer">
-                  <p>
-                    <PointerText>성종주 · 웹 퍼블리셔</PointerText>
-                  </p>
-                  <p>
-                    <PointerText>연락처는 공개 준비 중입니다.</PointerText>
-                  </p>
+                  <address className="contact__info">
+                    <a href="mailto:sjj990480@gmail.com"><PointerText>EMAIL: sjj990480@gmail.com</PointerText></a>
+                    <a href="tel:01086903363"><PointerText>TEL: 010-8690-3363</PointerText></a>
+                    <a href="https://github.com/seongjongju" target="_blank" rel="noreferrer"><PointerText>GITHUB: https://github.com/seongjongju</PointerText></a>
+                  </address>
+                  <p><PointerText>© 2026 SEONGJONGJU</PointerText></p>
                   <MagneticLink className="contact__back" to="/#hero">
                     Back to top
                     <span aria-hidden="true">↑</span>

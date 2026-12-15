@@ -1,11 +1,12 @@
-import MagneticLink from '../components/MagneticLink'
-import PointerText from '../components/PointerText'
-import { useParams } from 'react-router'
-import { projects } from '../data/portfolio'
-import ProjectCover from '../components/ProjectCover'
 import { useLayoutEffect, useRef } from 'react'
+import { useParams } from 'react-router'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import MagneticLink from '../components/MagneticLink'
+import PointerText from '../components/PointerText'
+import ProjectCover from '../components/ProjectCover'
+import TestAccount from '../components/TestAccount'
+import { projects } from '../data/portfolio'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -40,40 +41,25 @@ export default function ProjectPage() {
     return () => context.revert()
   }, [slug])
 
-  if (!project)
-    return (
-      <main className="detail detail--missing band">
-        <h1 tabIndex={-1} data-wave="title">
-          <PointerText>페이지를 찾을 수 없습니다</PointerText>
-        </h1>
-        <MagneticLink className="detail__back" to="/#works">
-          ← Back to list
-        </MagneticLink>
-      </main>
-    )
+  if (!project) return (
+    <main className="detail detail--missing band">
+      <h1 tabIndex={-1} data-wave="title"><PointerText>페이지를 찾을 수 없습니다</PointerText></h1>
+      <MagneticLink className="detail__back" to="/#works">← Back to list</MagneticLink>
+    </main>
+  )
 
   const publishing = project.type === 'publishing'
-  const process = publishing ? (project.process?.length ? project.process : ['확인 후 입력']) : []
+  const detail = project.detail
   const facts: [string, string][] = publishing
     ? [
-        ['작업 기간', project.period ?? '확인 후 입력'],
-        ['기여도', project.contribution ?? '확인 후 입력'],
-        ['담당 업무', project.role ?? '확인 후 입력'],
-        ['반응형', project.responsiveness ?? '확인 후 입력'],
-        ['사용 기술', project.technologies.join(' · ') || '확인 후 입력'],
-        ['인터랙션', project.interactions?.join(' · ') ?? '확인 후 입력'],
-        ['실제 사이트', project.liveUrl ?? '공개 여부 확인 후 입력'],
+        ['제작 연도', project.year ?? ''],
+        ['작업 기간', project.period ?? ''],
+        ['담당 범위', project.workScope ?? ''],
+        ['기술 스택', project.technologies.join(' · ')],
       ]
     : [
-        ['개발 기간', project.period ?? '확인 후 입력'],
-        ['기여도', project.contribution ?? '확인 후 입력'],
-        ['기획 의도', project.intent ?? '확인 후 입력'],
-        ['주요 기능', project.features?.join(' · ') ?? '확인 후 입력'],
-        ['기술 스택', project.technologies.join(' · ') || '확인 후 입력'],
-        ['기술적 의사결정', project.decisions?.join(' · ') ?? '확인 후 입력'],
-        ['서비스 URL', project.liveUrl ?? '확인 후 입력'],
-        ['GitHub', project.githubUrl ?? '확인 후 입력'],
-        ['트러블슈팅', project.troubleshooting ?? '확인 후 입력'],
+        ['담당 역할', detail?.role ?? ''],
+        ['프로젝트 개요', detail?.tagEx ?? detail?.tagline ?? ''],
       ]
 
   return (
@@ -82,81 +68,86 @@ export default function ProjectPage() {
         <div className="detail__visual">
           <ProjectCover project={project} />
           <div className="detail__shade" />
-          <MagneticLink className="detail__back detail__back--thumbnail" to={`/#card-${project.slug}`}>
-            ← Back to list
-          </MagneticLink>
+          <MagneticLink className="detail__back detail__back--thumbnail" to={`/#card-${project.slug}`}>← Back to list</MagneticLink>
           <div className="detail__overlay">
-            <p className="detail__category">
-              <PointerText>
-                {project.category}
-                {project.contentStatus === 'sample' && ' · 샘플 프로젝트'}
-              </PointerText>
-            </p>
-            <h1 tabIndex={-1}>
-              <PointerText keepWords>{project.title}</PointerText>
-            </h1>
-            <p className="detail__summary">
-              <PointerText>{project.summary}</PointerText>
-            </p>
+            <p className="detail__category"><PointerText>{project.category}</PointerText></p>
+            <h1 tabIndex={-1} className={/^\S{10,}$/u.test(project.title) ? 'detail__title--long' : undefined}><PointerText keepWords>{project.title}</PointerText></h1>
+            <p className="detail__summary"><PointerText>{project.summary}</PointerText></p>
           </div>
         </div>
       </section>
       <article className="detail__content band">
         <section className="detail__facts" aria-labelledby="detail-facts-title">
-          <h2 id="detail-facts-title" data-wave="title">
-            <PointerText>{publishing ? '작업 정보' : '개발 정보'}</PointerText>
-          </h2>
-          <dl>
-            {facts.map(([label, value]) => (
-              <div key={label} data-wave="lines">
-                <dt>
-                  <PointerText>{label}</PointerText>
-                </dt>
-                <dd>
-                  <PointerText>{value}</PointerText>
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <h2 id="detail-facts-title" data-wave="title"><PointerText>{publishing ? '작업 정보' : '프로젝트 정보'}</PointerText></h2>
+          <dl>{facts.map(([label, value]) => (
+            <div key={label} data-wave="lines"><dt>{label}</dt><dd>{value}</dd></div>
+          ))}</dl>
         </section>
-        {process.length ? (
-          <section className="detail__process" aria-labelledby="detail-process-title">
-            <h2 id="detail-process-title" data-wave="title">
-              <PointerText>작업 과정</PointerText>
-            </h2>
-            <ol>
-              {process.map((step, index) => (
-                <li key={index} data-wave="lines">
-                  <PointerText>{step}</PointerText>
-                </li>
-              ))}
-            </ol>
+
+        {project.responsibilities?.length ? (
+          <section className="detail__section" aria-labelledby="detail-responsibilities-title">
+            <h2 id="detail-responsibilities-title" data-wave="title">주요 구현 내용</h2>
+            <ul>{project.responsibilities.map((item) => <li key={item} data-wave="lines">{item}</li>)}</ul>
           </section>
         ) : null}
-        {project.images.map((picture) => (
-          <img
-            className="detail__image"
-            key={picture.src}
-            src={picture.src}
-            alt={picture.alt}
-            loading="lazy"
-          />
-        ))}
+
+        {detail && <>
+          <section className="detail__section" aria-labelledby="detail-stack-title">
+            <h2 id="detail-stack-title" data-wave="title">기술 스택</h2>
+            <dl>{Object.entries(detail.techStack).map(([category, items]) => (
+              <div key={category} data-wave="lines"><dt>{category}</dt><dd>{items.join(' · ')}</dd></div>
+            ))}</dl>
+          </section>
+          <section className="detail__section" aria-labelledby="detail-features-title">
+            <h2 id="detail-features-title" data-wave="title">주요 기능</h2>
+            {Object.entries(detail.features).map(([category, items]) => (
+              <div key={category}><h3>{category}</h3><ul>{items.map((item) => <li key={item} data-wave="lines">{item}</li>)}</ul></div>
+            ))}
+          </section>
+          {!!detail.keyDecisions?.length && <section className="detail__section" aria-labelledby="detail-decisions-title">
+            <h2 id="detail-decisions-title" data-wave="title">기술 선택 이유</h2>
+            {detail.keyDecisions.map((item) => <div key={item.title} data-wave="lines"><h3>{item.title}</h3><p>{item.description}</p></div>)}
+          </section>}
+          {!!detail.troubleshooting?.length && <section className="detail__section" aria-labelledby="detail-troubleshooting-title">
+            <h2 id="detail-troubleshooting-title" data-wave="title">트러블슈팅</h2>
+            {detail.troubleshooting.map((item) => <div key={item.problem} data-wave="lines">
+              <h3>{item.problem}</h3>
+              {item.situation && <p>{item.situation}</p>}
+              {item.cause && <p>{item.cause}</p>}
+              <p>{item.solution}</p>
+            </div>)}
+          </section>}
+          {!!detail.retrospective?.regret?.length && <section className="detail__section" aria-labelledby="detail-retrospective-title">
+            <h2 id="detail-retrospective-title" data-wave="title">회고</h2>
+            {detail.retrospective.regret.map((item) => <div key={item.sorrow} data-wave="lines"><h3>{item.sorrow}</h3><p>{item.cause}</p></div>)}
+          </section>}
+          {!!detail.retrospective?.KeyTakeaways?.length && <section className="detail__section" aria-labelledby="detail-takeaways-title">
+            <h2 id="detail-takeaways-title" data-wave="title">배운 점</h2>
+            {detail.retrospective.KeyTakeaways.map((item) => <div key={item.take} data-wave="lines"><h3>{item.take}</h3><p>{item.keyAways}</p></div>)}
+          </section>}
+          {detail.aiWorkflow && <section className="detail__section" aria-labelledby="detail-ai-title">
+            <h2 id="detail-ai-title" data-wave="title">AI 활용 과정</h2>
+            <ol>{detail.aiWorkflow.process.map((item) => <li key={item} data-wave="lines">{item}</li>)}</ol>
+            <p>{detail.aiWorkflow.roleSplit}</p>
+          </section>}
+          {!!detail.constraints?.length && <section className="detail__section" aria-labelledby="detail-constraints-title">
+            <h2 id="detail-constraints-title" data-wave="title">제약 사항</h2>
+            <ul>{detail.constraints.map((item) => <li key={item} data-wave="lines">{item}</li>)}</ul>
+          </section>}
+        </>}
+
+        {project.images.map((picture) => <img className="detail__image" key={picture.src} src={picture.src} alt={picture.alt} loading="lazy" />)}
+        {!!project.testAccounts?.some((account) => account.idOrEmail && account.password) && <section className="detail__section" aria-labelledby="detail-account-title">
+          <h2 id="detail-account-title" data-wave="title">테스트 계정</h2>
+          {project.testAccounts.map((account) => <TestAccount key={account.label} account={account} />)}
+        </section>}
         <nav className="detail__links" aria-label="프로젝트 링크">
-          {project.liveUrl && (
-            <a href={project.liveUrl} target="_blank" rel="noreferrer">
-              <PointerText>{publishing ? '실제 사이트' : '서비스 방문'} ↗</PointerText>
-            </a>
-          )}
-          {project.githubUrl && (
-            <a href={project.githubUrl} target="_blank" rel="noreferrer">
-              <PointerText>GitHub ↗</PointerText>
-            </a>
-          )}
+          {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noreferrer">{publishing ? '실제 사이트' : '서비스 방문'} ↗</a>}
+          {detail?.adminUrl && <a href={detail.adminUrl} target="_blank" rel="noreferrer">관리자 페이지 ↗</a>}
+          {detail?.itchUrl && <a href={detail.itchUrl} target="_blank" rel="noreferrer">itch.io ↗</a>}
+          {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noreferrer">GitHub ↗</a>}
         </nav>
-        <MagneticLink className="detail__back" to={`/#card-${project.slug}`}>
-          ← Back to list
-        </MagneticLink>
+        <MagneticLink className="detail__back" to={`/#card-${project.slug}`}>← Back to list</MagneticLink>
       </article>
     </main>
   )

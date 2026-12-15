@@ -31,7 +31,7 @@ function magneticLetters(node: ReactNode, key = 'text', keepWords = false): Reac
 export default function PointerText({
   children,
   letters = false,
-  keepWords = false,
+  keepWords = true,
 }: {
   children: ReactNode
   letters?: boolean

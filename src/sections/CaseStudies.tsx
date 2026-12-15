@@ -10,31 +10,22 @@ export default function CaseStudies() {
       {caseStudies.map((study) => (
         <article className="cases__study" key={study.id}>
           <div>
-            <small>
-              <PointerText>{study.contentStatus === 'sample' && '샘플 사례'}</PointerText>
-            </small>
             <h3 data-wave="title">
               <PointerText>{study.title}</PointerText>
             </h3>
             <dl>
-              {[
-                ['문제', study.problem],
-                ['접근', study.approach],
-                ['해결', study.solution],
-                ['결과', study.outcome],
-              ].map(
-                ([term, value]) =>
-                  value && (
-                    <div key={term} data-wave="lines">
-                      <dt>
-                        <PointerText>{term}</PointerText>
-                      </dt>
-                      <dd>
-                        <PointerText>{value}</PointerText>
-                      </dd>
-                    </div>
-                  ),
-              )}
+              {([
+                ['Background', [study.background]],
+                ['Problem', study.problem],
+                ['Solution', study.solution],
+                ['Result', study.outcome],
+                ['Takeaways', study.takeaways],
+              ] as const).map(([term, values]) => (
+                <div key={term} data-wave="lines">
+                  <dt><PointerText>{term}</PointerText></dt>
+                  <dd><ul>{values.map((value) => <li key={value}><PointerText>{value}</PointerText></li>)}</ul></dd>
+                </div>
+              ))}
             </dl>
           </div>
           <div className="cases__comparison">

@@ -174,6 +174,7 @@
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: clamp(1.5rem, 3vw, 3rem);
+    height: max-content;
   }
   .about > .display {
     margin: 0;
@@ -193,12 +194,52 @@
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;
+    font-size: 30px;
     list-style: none;
+    padding: 0;
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    img {
+      width: 1em;
+      height: 1em;
+      filter: grayscale(1) brightness(0) invert(1);
+    }
+    .about__skill-icon {
+      display: inline-grid;
+      place-items: center;
+      width: 2em;
+      height: 2em;
+      border: 1px solid currentColor;
+      border-radius: 0.2rem;
+      font: 700 0.5em/1 var(--font-body);
+    }
+  }
+  .about__skill-groups {
+    display: grid;
+    gap: 1.75rem;
+    padding: 0;
+    list-style: none;
+    h4 {
+      font-size: 1.15rem;
+    }
   }
   .about__timeline {
     padding-left: 1.2rem;
     border-left: 1px solid #999;
-    list-style: disc;
+    list-style: none;
+    > li {
+      margin-bottom: 1.25rem;
+    }
+    time,
+    strong {
+      display: block;
+    }
+    ul {
+      padding-left: 1.2rem;
+    }
   }
   .cases {
     background: var(--page-background);
@@ -213,12 +254,15 @@
     }
     dl div {
       display: grid;
-      grid-template-columns: 3rem 1fr;
+      grid-template-columns: minmax(6rem, 0.25fr) 1fr;
       padding: 0.85rem 0;
       border-top: 1px solid #aeaea5;
     }
     dt {
       font-weight: 700;
+    }
+    ul {
+      padding-left: 1.2rem;
     }
   }
   .cases__comparison {
@@ -268,6 +312,7 @@
   .contact__title {
     width: max-content;
     margin-inline: auto;
+    translate: -1.25vw 0;
     font-family: var(--font-display);
     font-size: 100px;
     line-height: 0.88;
@@ -294,6 +339,18 @@
     gap: clamp(1rem, 3vw, 3rem);
     width: 100%;
     pointer-events: auto;
+  }
+  .contact__info {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-style: normal;
+    a { color: inherit; }
+  }
+  .contact__info .pointer-text__word {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .contact__back {
     flex: 0 0 auto;
@@ -409,6 +466,35 @@
   .detail__process ol {
     padding-left: 1.4rem;
   }
+  .detail__section {
+    max-width: var(--reading-width);
+    margin: clamp(4rem, 9vw, 8rem) auto 0;
+    overflow-wrap: anywhere;
+    h2 {
+      margin-bottom: 1.25rem;
+      font: 400 clamp(2rem, 4vw, 3.5rem)/1 var(--font-display);
+      letter-spacing: -0.06em;
+    }
+    h3 { margin: 1.5rem 0 0.5rem; }
+    p { margin-top: 0.5rem; }
+    ul, ol { padding-left: 1.4rem; }
+    li { margin-top: 0.5rem; }
+    dl div {
+      display: grid;
+      grid-template-columns: minmax(8rem, 0.32fr) 1fr;
+      gap: 1rem;
+      padding: 0.85rem 0;
+      border-top: 1px solid currentColor;
+    }
+    dt { font-weight: 700; }
+  }
+  .detail__account {
+    padding: 1rem 0;
+    border-top: 1px solid currentColor;
+    > div { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; justify-content: space-between; margin-top: 0.6rem; }
+    button { cursor: pointer; }
+    a { display: inline-block; margin-top: 0.8rem; }
+  }
   .detail__image {
     width: 100%;
     height: auto;
@@ -460,6 +546,9 @@
   }
 }
 @media (max-width: 47.99rem) {
+  .about__skills {
+    font-size: 24px;
+  }
   .wave-line {
     overflow: clip;
   }
@@ -469,6 +558,10 @@
   }
   .cases__comparison figure {
     padding: 1.25rem;
+  }
+  .cases__study dl div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
   }
 
   .contact__footer {
@@ -484,21 +577,31 @@
     bottom: calc(6rem + env(safe-area-inset-bottom));
   }
   .detail__overlay h1 {
+    max-width: 100%;
     font-size: clamp(2.7rem, 12vw, 5rem);
+  }
+  .detail__overlay h1.detail__title--long {
+    font-size: clamp(2.25rem, 11vw, 4.5rem);
+    .pointer-text__word {
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
   .detail__summary {
     font-size: 1rem;
   }
   .detail__facts dl div {
-    grid-template-columns: 6.5rem 1fr;
-    gap: 0.65rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
   }
+  .detail__section dl div { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (min-width: 48rem) and (max-width: 63.99rem) {
   .about,
   .cases__study {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    /* grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); */
     gap: 2rem;
   }
   .display {
