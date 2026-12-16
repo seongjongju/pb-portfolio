@@ -13,8 +13,17 @@ import projectThumbnail4 from '../assets/images/projects-thum_4.png'
 import projectThumbnail5 from '../assets/images/projects-thum_5.png'
 
 const workYears = ['2026', '2026', '2025', '2025']
+const workCategories = ['회사홍보', '회사홍보', '쇼핑몰', '랜딩페이지']
 const workArt = ['editorial', 'catalogue', 'campaign', 'service']
 const workThumbnails = [workThumbnail0, workThumbnail1, workThumbnail2, workThumbnail3]
+const projectSummaries = [
+  '나이스페이먼츠 연동 커피 주문 웹앱',
+  '제미나이 API 연동 OTT웹 서비스',
+  'React 기반 반응형 모바일 청첩장 웹 애플리케이션',
+  'AI 활용 2D 장애물 피하기 웹 게임',
+  '개인 프로젝트를 기록하는 웹앱',
+  '비둘기 키우기 힐링 게임',
+]
 const projectThumbnails = [
   projectThumbnail0,
   projectThumbnail1,
@@ -36,7 +45,7 @@ export const projects: Project[] = [
     period: work.workPeriod,
     workScope: work.workScope,
     responsibilities: work.responsibilities,
-    role: work.workScope,
+    role: workCategories[index],
     technologies: work.stacks,
     liveUrl: work.link,
     placeholderArt: workArt[index],
@@ -52,7 +61,7 @@ export const projects: Project[] = [
     title: ['CoffeeOrderApp', 'CineAI', '모바일 청첩장 템플릿', '잔소리 피하기 게임', '프로젝트 기록 장', '비둘기 키우기'][index],
     category: 'Personal Project',
     type: 'development' as const,
-    summary: detail.tagline,
+    summary: projectSummaries[index] ?? detail.tagline,
     role: detail.role,
     technologies: Object.values(detail.techStack).flat(),
     liveUrl: detail.serviceUrl,

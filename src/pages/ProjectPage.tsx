@@ -72,7 +72,7 @@ export default function ProjectPage() {
           <div className="detail__overlay">
             <p className="detail__category"><PointerText>{project.category}</PointerText></p>
             <h1 tabIndex={-1} className={/^\S{10,}$/u.test(project.title) ? 'detail__title--long' : undefined}><PointerText keepWords>{project.title}</PointerText></h1>
-            <p className="detail__summary"><PointerText>{project.summary}</PointerText></p>
+            <p className="detail__summary"><PointerText>{detail?.tagline ?? project.summary}</PointerText></p>
           </div>
         </div>
       </section>

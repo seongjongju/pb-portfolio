@@ -123,10 +123,11 @@ export default function App({ intro = false }: { intro?: boolean }) {
     }
   }, [])
   useEffect(() => {
+    if (pathname !== '/') return
     const main = document.querySelector<HTMLElement>('main')
     if (!main) return
     const dispose = mountPageBackground(main)
-    if (pathname === '/') window.addEventListener('pagehide', savePosition)
+    window.addEventListener('pagehide', savePosition)
     return () => {
       window.removeEventListener('pagehide', savePosition)
       dispose()
