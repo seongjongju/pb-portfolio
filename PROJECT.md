@@ -10,7 +10,7 @@
 - 정적 데이터로 콘텐츠를 쉽게 추가·수정할 수 있는 공통 상세 구조
 
 ## 페이지 정보 구조 (확정)
-메인 원페이지: Intro/Loading → Hero → About(자기소개, 경력 타임라인, Skills 통합) → WORKS(PUBLISHING 벤토 그리드, DEVELOPMENT Project Index) → Case Studies(독립 섹션) → CONTACT.
+메인 원페이지: Intro/Loading → Hero → About(자기소개, 경력 타임라인, Skills 통합) → WORKS(PUBLISHING 카드: 동일 크기·16:9 썸네일·PC 한 줄 가로 이동·모바일/태블릿 세로 배치, DEVELOPMENT Project Index) → Case Studies(독립 섹션) → CONTACT.
 프로젝트 상세는 공통 레이아웃을 재사용한다. 하단 중앙 Pill 내비게이션으로 메인 섹션 이동을 지원한다.
 메인 전체의 읽은 위치는 고정 진행 바로 표시한다. PC는 좌측 세로, 모바일은 상단 가로 배치를 사용한다.
 

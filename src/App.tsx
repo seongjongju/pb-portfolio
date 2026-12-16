@@ -9,7 +9,7 @@ import LoadingScreen from './components/LoadingScreen'
 import { startProjectTransition } from './lib/projectTransition'
 
 const scrollKey = 'portfolio:main-scroll'
-type ListPosition = { y: number; width: number }
+type ListPosition = { y: number; width: number; height: number; horizontal: boolean }
 
 function savePosition() {
   try {
@@ -56,7 +56,9 @@ export default function App({ intro = false }: { intro?: boolean }) {
     if (
       displayed.pathname.startsWith('/projects/') &&
       Number.isFinite(position?.y) &&
-      Number.isFinite(position?.width)
+      Number.isFinite(position?.width) &&
+      Number.isFinite(position?.height) &&
+      typeof position?.horizontal === 'boolean'
     ) {
       positions.current.set(displayed.key, position)
     }
@@ -79,7 +81,12 @@ export default function App({ intro = false }: { intro?: boolean }) {
       return
     }
     if (entering) {
-      const position = { y: window.scrollY, width: innerWidth }
+      const position = {
+        y: window.scrollY,
+        width: innerWidth,
+        height: innerHeight,
+        horizontal: !!document.querySelector('.publishing-stage[data-horizontal]'),
+      }
       positions.current.set(from.key, position)
       positions.current.set(requested.key, position)
       // Keep the origin with this detail entry across a detail-page refresh.
@@ -116,10 +123,10 @@ export default function App({ intro = false }: { intro?: boolean }) {
     }
   }, [])
   useEffect(() => {
-    const main = pathname === '/' ? document.getElementById('main') : null
+    const main = document.querySelector<HTMLElement>('main')
     if (!main) return
     const dispose = mountPageBackground(main)
-    window.addEventListener('pagehide', savePosition)
+    if (pathname === '/') window.addEventListener('pagehide', savePosition)
     return () => {
       window.removeEventListener('pagehide', savePosition)
       dispose()
@@ -162,8 +169,14 @@ export default function App({ intro = false }: { intro?: boolean }) {
               Number(section.dataset.scroll) + Math.max(0, offset - (isProject ? innerHeight * 0.45 : 0))
           }
           const focus = () => target.focus({ preventScroll: true })
-          if (returnPosition.current?.width === innerWidth && isProject) {
-            destination = returnPosition.current.y
+          if (returnPosition.current && isProject) {
+            const saved = returnPosition.current
+            if (
+              saved.width === innerWidth &&
+              saved.height === innerHeight &&
+              saved.horizontal === !!document.querySelector('.publishing-stage[data-horizontal]')
+            )
+              destination = saved.y
             returnPosition.current = undefined
           }
           if (smooth.current) {

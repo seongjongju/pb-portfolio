@@ -169,6 +169,8 @@ export function startProjectTransition(
     arrive() {
       if (arrived || finished) return
       arrived = true
+      // Restore the horizontal track before measuring the returning cover.
+      ScrollTrigger.update()
       const target = pieces(slug, entering, cover)
       const shared = !resized && !reduced() && copies.length > 0 && target.length === copies.length
       timeline = gsap.timeline({ onComplete: finish })

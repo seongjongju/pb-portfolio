@@ -87,6 +87,13 @@ export function mountPageScroll() {
 
 export function mountPageBackground(main: HTMLElement) {
   const root = document.documentElement
+  const opening = main.querySelector<HTMLElement>('.opening')
+  const closing = main.querySelector<HTMLElement>('.closing')
+  const works = main.querySelector<HTMLElement>('#works')
+  const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+  const previousTheme = theme?.content
+  const previousBackground = root.style.getPropertyValue('background-color')
+  const previousBackgroundPriority = root.style.getPropertyPriority('background-color')
   const targets = [
     { id: 'projects', background: '#000' },
     { id: 'cases', background: '#e2e1d9' },
@@ -94,8 +101,53 @@ export function mountPageBackground(main: HTMLElement) {
     const element = main.querySelector<HTMLElement>(`#${stage.id}`)
     return element ? [{ ...stage, element }] : []
   })
-  const previousBackground = root.style.getPropertyValue('--page-background')
   const previousForeground = root.style.getPropertyValue('--page-foreground')
+  const previousForegroundPriority = root.style.getPropertyPriority('--page-foreground')
+  const surfaces = [
+    document.body,
+    ...targets.filter((stage) => stage.id === 'cases').map((stage) => stage.element),
+  ].map((element) => ({
+    style: element.style,
+    background: element.style.getPropertyValue('background-color'),
+    priority: element.style.getPropertyPriority('background-color'),
+  }))
+  let currentBackground = ''
+  let currentViewportBackground = ''
+  let currentForeground = previousForeground
+
+  function applyBackground(background: string) {
+    if (background !== currentBackground) {
+      // Keep frame-by-frame color changes off inherited custom properties.
+      for (const surface of surfaces) surface.style.backgroundColor = background
+      currentBackground = background
+    }
+    // Keep the white reveal surface below the scene while browser chrome follows its color.
+    let viewportBackground = background
+    const wind = Number(opening?.dataset.wind)
+    const end = Number(works?.dataset.scroll)
+    const closingStart = Number(closing?.dataset.scroll)
+    if (opening) {
+      if (wind > 0 && window.scrollY < end) {
+        const progress = gsap.utils.clamp(0, 1, (window.scrollY - end + wind) / wind)
+        viewportBackground = gsap.utils.interpolate('#000', background, progress)
+      } else if (!wind && opening.getBoundingClientRect().bottom > 0) viewportBackground = '#000'
+      if (wind > 0 && window.scrollY >= closingStart) {
+        const progress = gsap.utils.clamp(0, 1, (window.scrollY - closingStart) / wind)
+        viewportBackground = gsap.utils.interpolate(background, '#000', progress)
+      } else if (!wind && closing && closing.getBoundingClientRect().top <= 0) viewportBackground = '#000'
+    }
+    if (root.hasAttribute('data-intro')) viewportBackground = '#0a0a0a'
+    if (viewportBackground !== currentViewportBackground) {
+      root.style.backgroundColor = viewportBackground
+      if (theme) theme.content = viewportBackground
+      currentViewportBackground = viewportBackground
+    }
+    const foreground = foregroundFor(background)
+    if (foreground !== currentForeground) {
+      root.style.setProperty('--page-foreground', foreground)
+      currentForeground = foreground
+    }
+  }
 
   function update() {
     const y = window.scrollY
@@ -126,15 +178,13 @@ export function mountPageBackground(main: HTMLElement) {
       if (y < end) {
         const progress = gsap.utils.clamp(0, 1, (y - start) / Math.max(1, end - start))
         const background = gsap.utils.interpolate(previous.background, stage.background, progress)
-        root.style.setProperty('--page-background', background)
-        root.style.setProperty('--page-foreground', foregroundFor(background))
+        applyBackground(background)
         return
       }
       previous = stage
       previousEnd = end
     }
-    root.style.setProperty('--page-background', previous.background)
-    root.style.setProperty('--page-foreground', foregroundFor(previous.background))
+    applyBackground(previous.background)
   }
 
   const trigger = ScrollTrigger.create({
@@ -147,9 +197,17 @@ export function mountPageBackground(main: HTMLElement) {
   update()
   return () => {
     trigger.kill()
-    if (previousBackground) root.style.setProperty('--page-background', previousBackground)
-    else root.style.removeProperty('--page-background')
-    if (previousForeground) root.style.setProperty('--page-foreground', previousForeground)
+    for (const surface of surfaces) {
+      if (surface.background)
+        surface.style.setProperty('background-color', surface.background, surface.priority)
+      else surface.style.removeProperty('background-color')
+    }
+    if (previousForeground)
+      root.style.setProperty('--page-foreground', previousForeground, previousForegroundPriority)
     else root.style.removeProperty('--page-foreground')
+    if (previousBackground)
+      root.style.setProperty('background-color', previousBackground, previousBackgroundPriority)
+    else root.style.removeProperty('background-color')
+    if (theme && previousTheme !== undefined) theme.content = previousTheme
   }
 }

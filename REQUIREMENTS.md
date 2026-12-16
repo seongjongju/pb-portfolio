@@ -5,7 +5,7 @@
 | R01 | 초기 진입 | 미니멀 로딩 후 메인 접근. 로딩 실패에도 접근 가능 |
 | R02 | Hero | PC·모바일 300vh, PORTFOLIO. Text Mask 및 타이포 전환, 터치 좌표 마그네틱과 글래스 Geometry가 스크롤에 연동, 종료 후 정상 문서 흐름 |
 | R03 | About | 자기소개, 경력 타임라인, Skills 통합 |
-| R04 | WORKS | PUBLISHING 벤토 카드와 DEVELOPMENT Project Index를 분리 표시, 유형별 상세 데이터와 공통 상세 진입 |
+| R04 | WORKS | 동일 크기의 회전 없는 PUBLISHING 카드, 썸네일 전체 16:9, PC 한 줄 가로 이동, 모바일·태블릿 일반 그리드 세로 배치, WORKS 타이포 가로 이동·종료 전 eased fade. DEVELOPMENT Project Index와 유형별 상세 진입 유지 |
 | R05 | Case Studies | 독립 섹션, 문제·해결 과정·결과 표현, 누락 자료 처리 |
 | R06 | Contact | 승인된 연락처 또는 명확한 샘플, 확인 없는 전송 기능 금지 |
 | R07 | Pill Nav | 하단 중앙 Sliding Pill, hover/focus 및 활성 섹션 인디케이터, 섹션 이동, 모바일 터치·안전 여백, 마그네틱 제외 |

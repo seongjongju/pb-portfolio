@@ -46,10 +46,15 @@ export function mountCinema() {
   const title = hero.querySelector('h1')!
   const about = document.getElementById('about')!
   const works = document.getElementById('works')!
+  const worksStage = works.parentElement!
+  const worksGrid = works.querySelector<HTMLElement>('.works__grid')!
+  const worksBackdrop = works.querySelector<HTMLElement>('.works__backdrop')!
+  const workLinks = [...works.querySelectorAll<HTMLAnchorElement>('.work')]
   const cases = document.getElementById('cases')!
   const contact = document.getElementById('contact')!
   const closing = document.querySelector<HTMLElement>('.closing')!
   const canvas = document.querySelector<HTMLCanvasElement>('.wind')!
+  const viewport = window.visualViewport ?? window
   const media = gsap.matchMedia()
   media.add(
     { motion: '(prefers-reduced-motion: no-preference)', reduced: '(prefers-reduced-motion: reduce)' },
@@ -65,8 +70,12 @@ export function mountCinema() {
         scale = 1,
         closingStart = 0,
         contactRead = 0,
-        contactRevealDistance = 0
+        contactRevealDistance = 0,
+        worksDistance = 0,
+        backdropDistance = 0
       const mobile = matchMedia('(max-width:60.5rem),(hover:none),(pointer:coarse)')
+      const desktop = matchMedia('(min-width:64rem) and (hover:hover) and (pointer:fine)')
+      const fadeEase = gsap.parseEase('power2.inOut')
       let lastLimit = 0,
         restoreFrame = 0
       let prepare: typeof import('./wind').createWind | undefined
@@ -77,7 +86,10 @@ export function mountCinema() {
       let contactReveal: gsap.core.Timeline | undefined
       const contactTitleMask = contact.querySelector<HTMLElement>('.contact__title-mask')!
       const contactFooter = contact.querySelector<HTMLElement>('.contact__footer')!
-      const aboutContent = [about.querySelector<HTMLElement>(':scope > .display')!, about.querySelector<HTMLElement>(':scope > .about__body')!]
+      const aboutContent = [
+        about.querySelector<HTMLElement>(':scope > .display')!,
+        about.querySelector<HTMLElement>(':scope > .about__body')!,
+      ]
       if (motion) {
         gsap.set(contactTitleMask, { yPercent: -110 })
         gsap.set(contactFooter, { autoAlpha: 0 })
@@ -94,7 +106,9 @@ export function mountCinema() {
         const footer = hero.querySelector<HTMLElement>('.hero__footer')!
         const top = header.offsetTop + header.offsetHeight + 20
         const bottom = footer.offsetTop - 24
-        const wordWidth = Math.max(...Array.from(title.querySelectorAll<HTMLElement>('.hero__word'), word => word.offsetWidth))
+        const wordWidth = Math.max(
+          ...Array.from(title.querySelectorAll<HTMLElement>('.hero__word'), (word) => word.offsetWidth),
+        )
         const fit = Math.min(
           (title.clientWidth - 6) / (wordWidth + 6),
           Math.max(80, bottom - top) / (title.offsetHeight + 10),
@@ -113,14 +127,50 @@ export function mountCinema() {
         view = unit * (small ? 0.5 : 1)
         zoom = unit * (small ? 1.5 : 2)
         wind = unit * (small ? 1 : 1.5)
+        opening.dataset.wind = String(wind)
         aboutFadeLength = height * 0.75
         about.dataset.scroll = String(Math.ceil(view + zoom))
         works.dataset.scroll = String(end)
+        const horizontal = desktop.matches
+        const wasHorizontal = worksStage.hasAttribute('data-horizontal')
+        worksStage.toggleAttribute('data-horizontal', horizontal)
+        if (horizontal) {
+          const style = getComputedStyle(works)
+          const viewport = works.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+          worksDistance = Math.max(0, worksGrid.offsetWidth - viewport)
+          backdropDistance = Math.min(worksDistance, width * 0.22)
+          worksStage.style.setProperty('--works-distance', `${worksDistance}px`)
+          for (const link of workLinks) {
+            const card = link.parentElement!
+            const start = end + Math.max(-height * 0.65, card.offsetLeft - viewport * 0.92)
+            link.dataset.scroll = String(
+              end + Math.min(worksDistance, Math.max(0, card.offsetLeft + (card.offsetWidth - viewport) / 2)),
+            )
+            link.dataset.revealStart = String(start)
+            link.dataset.revealEnd = String(
+              Math.max(start + 1, Math.min(end + worksDistance, start + height * 0.4)),
+            )
+          }
+        } else {
+          worksDistance = 0
+          worksStage.style.removeProperty('--works-distance')
+          if (wasHorizontal) {
+            worksGrid.style.removeProperty('translate')
+            worksBackdrop.style.removeProperty('translate')
+            worksBackdrop.style.removeProperty('opacity')
+          }
+          for (const link of workLinks) {
+            delete link.dataset.scroll
+            delete link.dataset.revealStart
+            delete link.dataset.revealEnd
+          }
+        }
         cases.parentElement!.style.setProperty('--cases-height', cases.offsetHeight + 'px')
         cases.dataset.scroll = String(
           Math.round(cases.parentElement!.getBoundingClientRect().top + window.scrollY),
         )
         closingStart = Math.round(closing.getBoundingClientRect().top + window.scrollY)
+        closing.dataset.scroll = String(closingStart)
         contactRead = Math.max(0, contact.offsetHeight - height)
         contactRevealDistance = innerHeight * 0.6
         closing.style.setProperty('--read', contactRead + 'px')
@@ -161,9 +211,17 @@ export function mountCinema() {
             })
         }
         if (y <= end || opening.dataset.stage !== 'done') renderOpening(y)
+        if (worksStage.hasAttribute('data-horizontal')) {
+          const progress = clamp((y - end) / Math.max(1, worksDistance))
+          worksGrid.style.translate = `${-progress * worksDistance}px 0`
+          worksBackdrop.style.translate = `${-progress * backdropDistance}px 0`
+          const appear = clamp((y - end + wind) / Math.min(wind, innerHeight * 0.5))
+          worksBackdrop.style.opacity = String(appear * (1 - fadeEase(clamp((progress - 0.78) / 0.22))))
+        }
         const aboutFade = clamp((y - (end - wind - aboutFadeLength)) / aboutFadeLength)
         for (const element of aboutContent) element.style.opacity = String(1 - aboutFade)
         const dissolve = clamp((y - end + wind) / wind)
+        opening.toggleAttribute('data-dissolving', dissolve > 0)
         const assembly = clamp((y - closingStart) / wind)
         const reveal = clamp((y - closingStart - wind) / contactRevealDistance)
         closing.toggleAttribute('data-ready', assembly === 1)
@@ -214,8 +272,8 @@ export function mountCinema() {
         lastLimit = limit
         render()
       }
-      function restored() {
-        // Let Three.js rebuild its context before submitting the paused frame.
+      function scheduleRender() {
+        cancelAnimationFrame(restoreFrame)
         restoreFrame = requestAnimationFrame(render)
       }
       function focusLink(event: FocusEvent) {
@@ -223,7 +281,14 @@ export function mountCinema() {
         if (!(link instanceof HTMLAnchorElement) || !link.matches(':focus-visible')) return
         if (contact.contains(link) && window.scrollY < Number(contact.dataset.scroll))
           window.scrollTo(0, Number(contact.dataset.scroll) + contactRead)
-        if (works.contains(link) && window.scrollY < end) window.scrollTo(0, end)
+        if (works.contains(link)) {
+          const box = link.getBoundingClientRect()
+          if (link.dataset.scroll && (window.scrollY < end || box.left < 0 || box.right > innerWidth)) {
+            window.scrollTo(0, Number(link.dataset.scroll))
+            ScrollTrigger.update()
+            render()
+          } else if (window.scrollY < end) window.scrollTo(0, end)
+        }
         if (hero.contains(link) && window.scrollY > view) window.scrollTo(0, 0)
       }
       measure()
@@ -237,7 +302,8 @@ export function mountCinema() {
           onRefreshInit: measure,
         })
         canvas.addEventListener('webglcontextlost', render)
-        canvas.addEventListener('webglcontextrestored', restored)
+        canvas.addEventListener('webglcontextrestored', scheduleRender)
+        viewport.addEventListener('resize', scheduleRender)
         document.addEventListener('visibilitychange', render)
         window.addEventListener('portfolio:intro-complete', render)
         document.addEventListener('focusin', focusLink)
@@ -252,14 +318,17 @@ export function mountCinema() {
       document.fonts.load('100px "Archivo Black"', 'MAKE THE WEB MOVE').then(loaded, loaded)
       document.fonts.addEventListener('loadingdone', loaded)
       mobile.addEventListener('change', loaded)
+      desktop.addEventListener('change', loaded)
       if (!motion) window.addEventListener('resize', measure)
       return () => {
         disposed = true
         document.fonts.removeEventListener('loadingdone', loaded)
         mobile.removeEventListener('change', loaded)
+        desktop.removeEventListener('change', loaded)
         window.removeEventListener('resize', measure)
         canvas.removeEventListener('webglcontextlost', render)
-        canvas.removeEventListener('webglcontextrestored', restored)
+        canvas.removeEventListener('webglcontextrestored', scheduleRender)
+        viewport.removeEventListener('resize', scheduleRender)
         cancelAnimationFrame(restoreFrame)
         document.removeEventListener('visibilitychange', render)
         window.removeEventListener('portfolio:intro-complete', render)
@@ -274,6 +343,19 @@ export function mountCinema() {
         cases.parentElement!.style.removeProperty('--cases-height')
         delete closing.dataset.ready
         delete opening.dataset.stage
+        delete opening.dataset.wind
+        opening.removeAttribute('data-dissolving')
+        delete closing.dataset.scroll
+        worksStage.removeAttribute('data-horizontal')
+        worksStage.style.removeProperty('--works-distance')
+        worksGrid.style.removeProperty('translate')
+        worksBackdrop.style.removeProperty('translate')
+        worksBackdrop.style.removeProperty('opacity')
+        for (const link of workLinks) {
+          delete link.dataset.scroll
+          delete link.dataset.revealStart
+          delete link.dataset.revealEnd
+        }
         for (const element of [about, works, cases, contact]) delete element.dataset.scroll
       }
     },

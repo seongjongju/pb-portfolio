@@ -4,6 +4,13 @@ import { useLayoutEffect } from 'react'
 
 gsap.registerPlugin(ScrollTrigger)
 
+function horizontalCard(target: HTMLElement) {
+  return (
+    target.closest<HTMLElement>('.work[data-reveal-start]') ??
+    target.querySelector<HTMLElement>(':scope > .work[data-reveal-start]')
+  )
+}
+
 // Sticky content moves in document coordinates. Measure from its scroll anchor.
 function revealTop(target: HTMLElement) {
   const section = target.closest<HTMLElement>('#works, #cases')
@@ -21,6 +28,7 @@ export function useSectionMotion(routeKey: string) {
     const root = document.querySelector<HTMLElement>('#main, .detail')
     if (!root) return
     const motion = matchMedia('(prefers-reduced-motion: no-preference)')
+    const desktop = matchMedia('(min-width:64rem) and (hover:hover) and (pointer:fine)')
     let context: gsap.Context | undefined
     let entering = true
     let frame = 0
@@ -37,10 +45,13 @@ export function useSectionMotion(routeKey: string) {
           const timeline = gsap.timeline({
             scrollTrigger: {
               trigger: target,
-              start: target.closest('#works, #cases')
-                ? () => revealTop(target) - innerHeight * 0.88
-                : 'top 88%',
+              start: () => {
+                const card = horizontalCard(target)
+                return card ? Number(card.dataset.revealStart) : revealTop(target) - innerHeight * 0.88
+              },
               end: () => {
+                const card = horizontalCard(target)
+                if (card) return Number(card.dataset.revealEnd)
                 const top = revealTop(target)
                 const maxScroll = Math.max(
                   0,
@@ -61,7 +72,11 @@ export function useSectionMotion(routeKey: string) {
             },
           })
           if (body) {
-            timeline.fromTo(target, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power3.out' })
+            timeline.fromTo(
+              target,
+              { autoAlpha: 0, y: 18 },
+              { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power3.out' },
+            )
           } else {
             timeline.to(letters, {
               '--reveal-y': '0%',
@@ -83,7 +98,10 @@ export function useSectionMotion(routeKey: string) {
               ease: 'power3.out',
               scrollTrigger: {
                 trigger: card,
-                start: card.closest('#works') ? () => revealTop(card) - innerHeight * 0.88 : 'top 88%',
+                start: () => {
+                  const link = horizontalCard(card)
+                  return link ? Number(link.dataset.revealStart) : revealTop(card) - innerHeight * 0.88
+                },
                 toggleActions: 'play none none reverse',
               },
             },
@@ -93,7 +111,7 @@ export function useSectionMotion(routeKey: string) {
           if (entering && selected && card.firstElementChild?.id === 'card-' + selected) reveal.progress(1)
         }
         const backdrop = root!.querySelector<HTMLElement>('.works__backdrop')
-        if (backdrop)
+        if (backdrop && !backdrop.closest('.publishing-stage[data-horizontal]'))
           gsap
             .timeline({
               scrollTrigger: {
@@ -130,6 +148,7 @@ export function useSectionMotion(routeKey: string) {
       entering = false
     })
     motion.addEventListener('change', build)
+    desktop.addEventListener('change', fontsChanged)
     const observer = new ResizeObserver(resized)
     observer.observe(root)
     document.fonts.addEventListener('loadingdone', fontsChanged)
@@ -139,6 +158,7 @@ export function useSectionMotion(routeKey: string) {
       cancelAnimationFrame(frame)
       observer.disconnect()
       motion.removeEventListener('change', build)
+      desktop.removeEventListener('change', fontsChanged)
       document.fonts.removeEventListener('loadingdone', fontsChanged)
       window.removeEventListener('resize', resized)
       context?.revert()

@@ -1,9 +1,28 @@
 import type { CaseStudy, Project } from '../types/portfolio'
 import { projectDetails } from './projectDetails'
 import { workDetails } from './workDetails'
+import workThumbnail0 from '../assets/images/works-thum_0.png'
+import workThumbnail1 from '../assets/images/works-thum_1.png'
+import workThumbnail2 from '../assets/images/works-thum_2.png'
+import workThumbnail3 from '../assets/images/works-thum_3.png'
+import projectThumbnail0 from '../assets/images/projects-thum_0.png'
+import projectThumbnail1 from '../assets/images/projects-thum_1.png'
+import projectThumbnail2 from '../assets/images/projects-thum_2.png'
+import projectThumbnail3 from '../assets/images/projects-thum_3.png'
+import projectThumbnail4 from '../assets/images/projects-thum_4.png'
+import projectThumbnail5 from '../assets/images/projects-thum_5.png'
 
 const workYears = ['2026', '2026', '2025', '2025']
 const workArt = ['editorial', 'catalogue', 'campaign', 'service']
+const workThumbnails = [workThumbnail0, workThumbnail1, workThumbnail2, workThumbnail3]
+const projectThumbnails = [
+  projectThumbnail0,
+  projectThumbnail1,
+  projectThumbnail2,
+  projectThumbnail3,
+  projectThumbnail4,
+  projectThumbnail5,
+]
 
 export const projects: Project[] = [
   ...workDetails.map((work, index) => ({
@@ -21,6 +40,9 @@ export const projects: Project[] = [
     technologies: work.stacks,
     liveUrl: work.link,
     placeholderArt: workArt[index],
+    thumbnail: workThumbnails[index]
+      ? { src: workThumbnails[index], alt: `${work.title} 웹사이트 화면` }
+      : undefined,
     images: [],
     contentStatus: 'confirmed' as const,
   })),
@@ -36,6 +58,9 @@ export const projects: Project[] = [
     liveUrl: detail.serviceUrl,
     githubUrl: detail.githubUrl,
     detail,
+    thumbnail: projectThumbnails[index]
+      ? { src: projectThumbnails[index], alt: `${detail.title} 프로젝트 화면` }
+      : undefined,
     testAccounts: index === 0
       ? [
           { label: 'Client' as const, idOrEmail: 'test1', password: 'test123!', visitUrl: detail.serviceUrl },
