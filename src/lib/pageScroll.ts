@@ -33,7 +33,7 @@ function foregroundFor(background: string) {
 
 export function mountPageScroll() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null
-  const lenis = new Lenis({ autoRaf: false, smoothWheel: true, syncTouch: false })
+  const lenis = new Lenis({ autoRaf: false, smoothWheel: true, lerp: 0.05, syncTouch: false })
   const unlock = () => lenis.start()
   if (document.documentElement.hasAttribute('data-intro')) lenis.stop()
   window.addEventListener('portfolio:intro-complete', unlock)

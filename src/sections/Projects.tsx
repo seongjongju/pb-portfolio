@@ -24,25 +24,27 @@ export default function Projects() {
                   <Link id={`card-${project.slug}`} className="work" to={`/projects/${project.slug}`}>
                     <ProjectCover project={project} />
                     <div className="work__caption">
-                      <div>
-                        <small>
-                          <PointerText>
-                            {project.category}
-                            {project.contentStatus === 'sample' && ' · 샘플'}
-                          </PointerText>
-                        </small>
-                        <h4 data-wave="lines">
-                          <PointerText keepWords>{project.title}</PointerText>
-                        </h4>
-                        {project.role && (
-                          <p data-wave="lines">
-                            <PointerText>{project.role}</PointerText>
-                          </p>
-                        )}
+                      {project.role && (
+                        <p className="work__category" data-wave="lines">
+                          <PointerText>{project.role}</PointerText>
+                        </p>
+                      )}
+                      <div className="work__info">
+                        <div>
+                          <small>
+                            <PointerText>
+                              {project.year}
+                              {project.contentStatus === 'sample' && ' · 샘플'}
+                            </PointerText>
+                          </small>
+                          <h4 data-wave="lines">
+                            <PointerText keepWords={false}>{project.title}</PointerText>
+                          </h4>
+                        </div>
+                        <span aria-hidden="true">
+                          <PointerText>↗</PointerText>
+                        </span>
                       </div>
-                      <span aria-hidden="true">
-                        <PointerText>↗</PointerText>
-                      </span>
                     </div>
                   </Link>
                 </li>

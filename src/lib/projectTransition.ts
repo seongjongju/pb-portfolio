@@ -40,6 +40,7 @@ function copyPiece(element: HTMLElement, layer: HTMLElement) {
     color: css.color,
     borderRadius: css.borderRadius,
     objectFit: css.objectFit,
+    filter: css.filter,
   })
   layer.append(copy)
   Flip.fit(copy, element)
@@ -185,7 +186,7 @@ export function startProjectTransition(
                 ...fit,
                 borderRadius: getComputedStyle(el).borderRadius,
                 color: getComputedStyle(el).color,
-                filter: cover && entering ? 'brightness(0.48)' : 'brightness(1)',
+                filter: cover && entering ? 'brightness(0.48)' : getComputedStyle(el).filter,
                 duration,
                 ease: 'power3.inOut',
               },

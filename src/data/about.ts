@@ -26,7 +26,7 @@ export const skillGroups = [
   {
     title: 'Core Publishing',
     description: '시맨틱 마크업, 반응형 웹 구현, BEM 기반 스타일 설계 및 유지보수',
-    skills: [['HTML5', 'html5'], ['CSS3', 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg'], ['JavaScript', 'javascript'], ['jQuery', 'jquery']],
+    skills: [['HTML5', 'html5'], ['CSS3', 'https://cdn.jsdelivr.net/npm/simple-icons@v16/icons/css.svg'], ['JavaScript', 'javascript'], ['jQuery', 'jquery']],
   },
   {
     title: 'Interaction & Animation',
@@ -41,7 +41,7 @@ export const skillGroups = [
   {
     title: 'Design & Tools',
     description: '디자인 시안 분석, 이미지 리소스 가공 및 버전 관리',
-    skills: [['Figma', 'figma'], ['Photoshop', 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/photoshop/photoshop-original.svg'], ['Git', 'git'], ['GitHub', 'github']],
+    skills: [['Figma', 'figma'], ['Photoshop', 'photoshop'], ['Git', 'git'], ['GitHub', 'github']],
   },
   {
     title: 'Deployment',
