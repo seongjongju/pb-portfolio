@@ -1,0 +1,293 @@
+<!DOCTYPE HTML>
+<html lang="ko">
+	<head>
+		<title>공용 인풋</title>
+		<meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+    <script src="../measure.js" defer></script>
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0">
+		<meta name="format-detection" content="telephone=no">
+
+		
+		<link rel="stylesheet" type="text/css" href="../css/common.css">
+		<link rel="stylesheet" type="text/css" href="../css/default_form.css">
+		
+		
+		
+		<script type="text/javascript" src="../js/my_board.js" defer></script>
+
+		<!-- 임시로 넣어둔 코드 -->
+		<style>
+            html, body { overflow: hidden; }\n            * { }
+			.in_Layer {max-width: 1200px; margin: 0 auto; padding: 100px 0;}
+
+			@media screen and (max-width: 1200px) {
+				.in_Layer {padding: 100px 3%;}
+			}
+		</style>
+	</head>
+
+	<body>
+		<div id="wrap">
+			<!-- 
+				in_Layer, in-Layer는 프로젝트별로 너비가 다름 
+			-->
+			<div id="contents">
+				<div class="sub_contents">
+					<nav class="in_Layer">
+						<form class="default-form sign-up">
+							<p class="sign-up__required">
+								<span class="is-required">*</span> 필수 입력 사항입니다.
+							</p>
+							<div class="default-inner">
+								<div class="default-write">
+									<label class="default-label">
+										회원 ID <span class="is-required">*</span>
+									</label> <!-- .default-label : end -->
+									<div class="default-field">
+										<div class="default-field__id">
+											<input type="text" placeholder="아이디를 입력해주세요" class="default-input">
+											<button class="field-button">중복확인</button>
+										</div> <!-- .default-field__id : end -->
+										<p class="validation-text">영문 및 숫자 조합, 4~15자리</p>
+									</div> <!-- .default-field : end -->
+								</div> <!-- .default-write : end -->
+
+								<div class="default-write">
+									<label class="default-label">
+										비밀번호 <span class="is-required">*</span>
+									</label> <!-- .default-label : end -->
+									<div class="default-field">
+										<input type="text" placeholder="비밀번호를 입력해주세요" class="default-input">
+										<p class="validation-text">영문 및 숫자 조합, 8~15자리</p>
+									</div> <!-- .default-field : end -->
+								</div> <!-- .default-write : end -->
+
+								<div class="default-write">
+									<label class="default-label">
+										비밀번호 확인 <span class="is-required">*</span>
+									</label> <!-- .default-label : end -->
+									<div class="default-field">
+										<input type="text" placeholder="비밀번호를 입력해주세요" class="default-input">
+									</div> <!-- .default-field : end -->
+								</div> <!-- .default-write : end -->
+
+								<div class="default-write">
+									<label class="default-label">
+										휴대폰 번호 <span class="is-required">*</span>
+									</label> <!-- .default-label : end -->
+									<div class="default-field">
+										<div class="default-field__phone">
+											<input type="text" placeholder="010" class="default-input">
+											<span class="default-field__phone-dash">-</span>
+											<input type="text" placeholder="0000" class="default-input">
+											<span class="default-field__phone-dash">-</span>
+											<input type="text" placeholder="0000" class="default-input">
+										</div> <!-- .default-field__phone : end -->
+									</div> <!-- .default-field : end -->
+								</div> <!-- .default-write : end -->
+
+								<div class="default-write">
+									<label class="default-label">
+										주소 <span class="is-required">*</span>
+									</label> <!-- .default-label : end -->
+									<div class="default-field address">
+										<div class="default-field__address">
+											<input type="text" placeholder="우편번호" class="default-input">
+											<button class="field-button">주소찾기</button>
+										</div> <!-- .default-field__address : end -->
+										<input type="text" placeholder="상세주소를 입력해주세요" class="default-input">
+									</div> <!-- .default-field : end -->
+								</div> <!-- .default-write : end -->
+
+								<div class="default-write">
+									<label class="default-label">
+										자동등록방지 <span class="is-required">*</span>
+									</label> <!-- .default-label : end -->
+									<div class="default-field">
+										<div class="default-field__captcha">
+											<span class="captcha">
+												<img src="../images/captcha-img.png" alt="자동등록방지코드" width="100%" height="100%">
+											</span>
+											<input type="text" placeholder="코드를 입력하세요" class="default-input">
+										</div> <!-- .default-field__captcha : end -->
+									</div> <!-- .default-field : end -->
+								</div> <!-- .default-write : end -->
+
+
+                                <!-- 추가 -->
+                                <div class="default-write">
+                                    <label class="default-label">
+                                        텍스트 영역
+                                    </label> <!-- .default-label : end -->
+                                    <div class="default-field">
+                                        <p class="default-field__text">기본 텍스트</p>
+                                    </div> <!-- .default-field : end -->
+                                </div>
+
+                                <div class="default-write">
+									<label class="default-label">
+										휴대폰 번호 <span class="is-required">*</span>
+									</label> <!-- .default-label : end -->
+									<div class="default-field">
+										<div class="default-field__phone">
+											<select name="" id="" class="default-select">
+                                                <option value="">010</option>
+                                                <option value="">011</option>
+                                            </select>
+											<span class="default-field__phone-dash">-</span>
+											<input type="text" placeholder="0000" class="default-input">
+											<span class="default-field__phone-dash">-</span>
+											<input type="text" placeholder="0000" class="default-input">
+										</div> <!-- .default-field__phone : end -->
+									</div> <!-- .default-field : end -->
+								</div> <!-- .default-write : end -->
+
+                                <div class="default-write">
+									<label class="default-label">
+										인풋 2열
+									</label> <!-- .default-label : end -->
+									<div class="default-field-x2">
+										<input type="text" placeholder="비밀번호를 입력해주세요" class="default-input">
+                                        <input type="text" placeholder="비밀번호를 입력해주세요" class="default-input">
+									</div> <!-- .default-field : end -->
+								</div> <!-- .default-write : end -->
+
+                                <div class="default-write">
+									<label class="default-label">
+										인풋 3열
+									</label> <!-- .default-label : end -->
+									<div class="default-field-x3">
+										<input type="text" placeholder="비밀번호를 입력해주세요" class="default-input">
+                                        <input type="text" placeholder="비밀번호를 입력해주세요" class="default-input">
+                                        <input type="text" placeholder="비밀번호를 입력해주세요" class="default-input">
+									</div> <!-- .default-field : end -->
+								</div> <!-- .default-write : end -->
+
+                                <div class="default-write">
+									<label class="default-label">
+										셀렉트포함 2열
+									</label> <!-- .default-label : end -->
+									<div class="default-field-x2">
+										<select name="" id="" class="default-select">
+                                            <option value="">010</option>
+                                            <option value="">011</option>
+                                        </select>
+                                        <input type="text" placeholder="비밀번호를 입력해주세요" class="default-input">
+									</div> <!-- .default-field : end -->
+								</div> <!-- .default-write : end -->
+
+                                <div class="default-write">
+									<label class="default-label">
+										셀렉트포함 3열
+									</label> <!-- .default-label : end -->
+									<div class="default-field-x3">
+										<select name="" id="" class="default-select">
+                                            <option value="">010</option>
+                                            <option value="">011</option>
+                                        </select>
+                                        <input type="text" placeholder="비밀번호를 입력해주세요" class="default-input">
+                                        <input type="text" placeholder="비밀번호를 입력해주세요" class="default-input">
+									</div> <!-- .default-field : end -->
+								</div> <!-- .default-write : end -->
+
+                                <div class="default-write-col">
+									<label class="default-label">
+										라벨이 길 경우
+									</label> <!-- .default-label : end -->
+									<div class="default-field-x3">
+										<select name="" id="" class="default-select">
+                                            <option value="">010</option>
+                                            <option value="">011</option>
+                                        </select>
+                                        <input type="text" placeholder="비밀번호를 입력해주세요" class="default-input">
+                                        <input type="text" placeholder="비밀번호를 입력해주세요" class="default-input">
+									</div> <!-- .default-field : end -->
+								</div> <!-- .default-write : end -->
+
+                                <div class="default-write">
+                                    <label class="default-label">
+                                        Radio
+                                    </label> <!-- .default-label : end -->
+                                    <div class="default-field">
+                                        <div class="default-field__radio">
+                                            <div class="default-radios">
+                                                <input type="radio" name="pay-method" id="pay-method_0" class="default-radio">
+                                                <label for="pay-method_0" class="default-field__label">무통장입금</label>
+                                            </div> <!-- .default-radios : end -->
+                                            <div class="default-radios">
+                                                <input type="radio" name="pay-method" id="pay-method_1" class="default-radio">
+                                                <label for="pay-method_1" class="default-field__label">신용카드</label>
+                                            </div> <!-- .default-radios : end -->
+                                            <div class="default-radios">
+                                                <input type="radio" name="pay-method" id="pay-method_2" class="default-radio">
+                                                <label for="pay-method_2" class="default-field__label">계좌이체</label>
+                                            </div> <!-- .default-radios : end -->
+                                            <div class="default-radios">
+                                                <input type="radio" name="pay-method" id="pay-method_2" class="default-radio">
+                                                <label for="pay-method_2" class="default-field__label">기타</label>
+                                                <input type="text" placeholder="" class="default-input">
+                                            </div> <!-- .default-radios : end -->
+                                            <div class="default-radios">
+                                                <input type="radio" name="pay-method" id="pay-method_2" class="default-radio">
+                                                <label for="pay-method_2" class="default-field__label">기타</label>
+                                                <input type="text" placeholder="" class="default-input">
+                                            </div> <!-- .default-radios : end -->
+                                            <div class="default-radios">
+                                                <input type="radio" name="pay-method" id="pay-method_2" class="default-radio">
+                                                <label for="pay-method_2" class="default-field__label">기타</label>
+                                                <select name="" id="" class="default-select">
+                                                    <option value="">010</option>
+                                                    <option value="">011</option>
+                                                </select>
+                                            </div> <!-- .default-radios : end -->
+                                        </div> <!-- .default-field__radio : end -->
+                                    </div> <!-- .default-field : end -->
+                                </div> <!-- .default-write : end -->
+
+                                <div class="default-write">
+									<label class="default-label">
+										Readonly
+									</label> <!-- .default-label : end -->
+									<div class="default-field">
+										<input type="text" placeholder="비밀번호를 입력해주세요" readonly class="default-input">
+									</div> <!-- .default-field : end -->
+								</div> <!-- .default-write : end -->
+
+								<div class="default-write">
+									<label class="default-label">
+										TextArea <span class="is-required">*</span>
+									</label> <!-- .default-label : end -->
+									<div class="default-field">
+										<textarea name="" id="" placeholder="내용을 입력해주세요" class="default-textarea"></textarea>
+									</div> <!-- .default-field : end -->
+								</div> <!-- .default-write : end -->
+
+								<div class="default-write">
+									<label class="default-label">
+										Date
+									</label> <!-- .default-label : end -->
+									<div class="default-field">
+										<input type="date" class="default-date">
+									</div> <!-- .default-field : end -->
+								</div> <!-- .default-write : end -->
+
+								<div class="default-write">
+									<label class="default-label">
+										File <span class="is-required">*</span>
+									</label> <!-- .default-label : end -->
+									<div class="default-field">
+										<input type="file" class="default-file">
+									</div> <!-- .default-field : end -->
+								</div> <!-- .default-write : end -->
+                                <!-- 추가 -->
+							</div> <!-- .default-inner : end -->
+							<a href="#self" class="default-button success">Button</a>	
+						</form> <!-- .default-form : end -->
+					</nav> <!-- .in_Layer : end -->
+				</div> <!--sub_contents-->
+			</div> <!-- end : id : contents -->
+        </div> <!-- end : id : wrap -->
+	</body>
+</html>

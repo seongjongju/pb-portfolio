@@ -1,3 +1,4 @@
+import CaseComparison from '../components/CaseComparison'
 import PointerText from '../components/PointerText'
 import { caseStudies } from '../data/portfolio'
 
@@ -9,21 +10,7 @@ export default function CaseStudies() {
       </h2>
       {caseStudies.map((study) => (
         <article className="cases__study" key={study.id}>
-          <div className="cases__comparison">
-            {[
-              { label: 'Before', picture: study.beforeImage },
-              { label: 'After', picture: study.afterImage },
-            ].map(({ label, picture }) => (
-              <figure key={label}>
-                <figcaption lang="en"><PointerText>{label}</PointerText></figcaption>
-                {picture ? (
-                  <img className="cases__image" src={picture.src} alt={picture.alt} loading="lazy" />
-                ) : (
-                  <div className="cases__image-placeholder" role="img" aria-label={`${label} 이미지 자리`} />
-                )}
-              </figure>
-            ))}
-          </div>
+          <CaseComparison />
           <div className="cases__content">
             <h3 data-wave="lines">
               <PointerText>{study.title}</PointerText>

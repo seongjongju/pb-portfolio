@@ -1,0 +1,134 @@
+<!DOCTYPE HTML>
+<html lang="ko">
+	<head>
+		<title>공용 폼 게시판 타입1</title>
+		<meta charset="utf-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0">
+		<meta name="format-detection" content="telephone=no">
+
+		<link rel="stylesheet" type="text/css" href="../my_board/css/swiper.css">
+		<link rel="stylesheet" type="text/css" href="../my_board/css/common.css">
+		<link rel="stylesheet" type="text/css" href="../my_board/css/default_form.css">
+		
+		<script type="text/javascript" src="../my_board/js/jquery-1.10.2.min.js"></script>
+		<script type="text/javascript" src="../my_board/js/swiper.js"></script>
+		<script type="text/javascript" src="../my_board/js/my_board.js" defer></script>
+
+		<!-- 임시로 넣어둔 코드 -->
+		<style>
+			.in_Layer {max-width: 1200px; margin: 0 auto; padding: 100px 0;}
+
+			@media screen and (max-width: 1200px) {
+				.in_Layer {padding: 100px 3%;}
+			}
+		</style>
+	</head>
+
+	<body>
+		<div id="wrap">			
+			<!-- 
+				in_Layer, in-Layer는 프로젝트별로 너비가 다름 
+			-->
+			<div id="contents">
+				<div class="sub_contents">
+					<nav class="in_Layer">
+						<div class="default-tab">
+							<div class="swiper default-tab-swiper">
+								<div class="swiper-wrapper">
+									<div class="swiper-slide">
+										<a href="#self" class="default-tab__btn is-active">전체</a>
+									</div> <!-- .swiper-slide : end -->
+									<div class="swiper-slide">
+										<a href="#self" class="default-tab__btn">시스템</a>
+									</div> <!-- .swiper-slide : end -->
+									<div class="swiper-slide">
+										<a href="#self" class="default-tab__btn">상품/운영</a>
+									</div> <!-- .swiper-slide : end -->
+									<div class="swiper-slide">
+										<a href="#self" class="default-tab__btn">이벤트</a>
+									</div> <!-- .swiper-slide : end -->
+									<div class="swiper-slide">
+										<a href="#self" class="default-tab__btn">기타</a>
+									</div> <!-- .swiper-slide : end -->
+								</div> <!-- .swiper-wrapper : end -->
+							</div> <!-- .default-tab-swiper : end -->
+						</div> <!-- .default-tab : end -->	
+
+						<div class="default-board-filter">
+							<p class="default-board-filter__result">총 28건</p>
+							<div class="default-board-filter__search">
+								<input type="text" placeholder="검색어를 입력하세요." class="default-board-filter__input">
+								<button class="default-board-filter__button">
+									<img src="../my_board/images/default-board-filter-search-icon.png" alt="검색">
+								</button>
+							</div> <!-- .default-board-filter__search : end -->	 
+						</div> <!-- .default-board-filter : end -->
+						<ul class="default-board">
+							<li class="default-board__li">
+								<a href="#self" class="default-board__link">
+									<div class="default-board__detail">
+										<p class="default-board__title"> 홈페이지가 새롭게 오픈했습니다.</p>
+										<span class="default-board__badge">댓글2</span>
+									</div> <!-- .default-board__detail : end -->
+									<div class="default-board__info">
+										<p class="default-board__date">2026. 12. 12</p>
+										<p class="default-board__author">작성자 : 홍길동</p>
+									</div> <!-- .default-board__info : end -->
+								</a> <!-- .default-board__link : end -->
+							</li> <!-- .default-board__li : end -->
+							<li class="default-board__li">
+								<a href="#self" class="default-board__link">
+									<div class="default-board__detail">
+										<p class="default-board__title"> 홈페이지가 새롭게 오픈했습니다.</p>
+										<span class="default-board__badge">댓글2</span>
+									</div> <!-- .default-board__detail : end -->
+									<div class="default-board__info">
+										<p class="default-board__date">2026. 12. 12</p>
+										<p class="default-board__author">작성자 : 홍길동</p>
+									</div> <!-- .default-board__info : end -->
+								</a> <!-- .default-board__link : end -->
+							</li> <!-- .default-board__li : end -->
+							<li class="default-board__li">
+								<a href="#self" class="default-board__link">
+									<div class="default-board__detail">
+										<p class="default-board__title"> 홈페이지가 새롭게 오픈했습니다.</p>
+										<span class="default-board__badge">댓글2</span>
+									</div> <!-- .default-board__detail : end -->
+									<div class="default-board__info">
+										<p class="default-board__date">2026. 12. 12</p>
+										<p class="default-board__author">작성자 : 홍길동</p>
+									</div> <!-- .default-board__info : end -->
+								</a> <!-- .default-board__link : end -->
+							</li> <!-- .default-board__li : end -->
+						</ul> <!-- .default-board : end -->
+
+						<div class="default-paging">
+							<a href="#self" class="default-paging__button prev">
+								<img src="../my_board/images/default-paging-all-prev.png" alt="전체 이전">
+							</a> <!-- .default-paging__button : end -->
+							<a href="#self" class="default-paging__button prev">
+								<img src="../my_board/images/default-paging-prev.png" alt="이전">
+							</a> <!-- .default-paging__button : end -->
+							<a href="#self" class="default-paging__button is-active">
+								1
+							</a> <!-- .default-paging__button : end -->
+							<a href="#self" class="default-paging__button">
+								2
+							</a> <!-- .default-paging__button : end -->
+							<a href="#self" class="default-paging__button">
+								3
+							</a> <!-- .default-paging__button : end -->
+							<a href="#self" class="default-paging__button next">
+								<img src="../my_board/images/default-paging-next.png" alt="다음">
+							</a> <!-- .default-paging__button : end -->
+							<a href="#self" class="default-paging__button next">
+								<img src="../my_board/images/default-paging-all-next.png" alt="전체 다음">
+							</a> <!-- .default-paging__button : end -->
+						</div> <!-- .default-paging : end -->
+					</nav> <!-- .in_Layer : end -->
+				</div> <!--sub_contents-->
+			</div> <!-- end : id : contents -->
+        </div> <!-- end : id : wrap -->
+	</body>
+</html>

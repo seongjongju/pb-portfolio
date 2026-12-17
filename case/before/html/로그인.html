@@ -1,0 +1,74 @@
+<!DOCTYPE HTML>
+<html lang="ko">
+	<head>
+		<title>개선 전 로그인</title>
+		<meta charset="utf-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0">
+		<meta name="format-detection" content="telephone=no">
+
+		<link rel="stylesheet" type="text/css" href="../before_board/css/swiper.css">
+		<link rel="stylesheet" type="text/css" href="../before_board/css/common.css">
+		<link rel="stylesheet" type="text/css" href="../before_board/css/board_reaction.css">
+		<link rel="stylesheet" type="text/css" href="../before_board/css/contents.css">
+		<link rel="stylesheet" type="text/css" href="../before_board/css/main.css">
+		
+		<!-- 임시로 넣어둔 코드 -->
+		<style>
+			.in_Layer {max-width: 1200px; margin: 0 auto; padding: 100px 0;}
+
+			@media screen and (max-width: 1200px) {
+				.in_Layer {padding: 100px 3%;}
+			}
+		</style>
+	</head>
+
+	<body>
+		<div id="wrap">
+			<!-- 
+				in_Layer, in-Layer는 프로젝트별로 너비가 다름 
+			-->
+			<div id="contents">
+				<div class="sub_contents">
+					<nav class="in_Layer">
+						<div class="member_loginArea">
+							<div class="member-Box">
+								<h3 class="subTitle e-o3" style="margin-top:30px;">
+									<span class="e-o3">다양한 서비스와 회원혜택을 누리세요</span>
+								</h3>
+
+								<div class="loginTab-Type">
+									<form name="register">
+										<div>
+											<div class="input-p">
+												<input type="text" class="e-o3" id="id" name="id" title="아이디를 입력하세요" placeholder="아이디" />
+											</div>
+											<div class="input-p">
+												<input type="password" class="e-o3" id="pass" name="pass" title="비밀번호를 입력하세요" placeholder="비밀번호" />
+											</div>
+
+											<div class="idSave">
+												<input type="checkbox" id="save_id" name="save_id" />
+												<label for="save_id">아이디 저장</label>
+											</div>
+
+											<div class="loginBtn">
+												<button type="button" class="buttonStyle login">로그인</button>
+											</div>
+
+											<div class="login-btn">
+												<a href="#" class="e-o3">아이디/비밀번호 찾기</a>
+												<span>|</span>
+												<a href="#" class="e-o3">회원가입</a>
+											</div>
+										</div><!-- end : class : tab-Area : 회원로그인 -->
+									</form>
+								</div><!-- end : class : loginTab-Type -->
+							</div><!-- end : class : member-Box -->
+						</div><!-- end : class : member_loginArea -->
+					</nav> <!-- .in_Layer : end -->
+				</div> <!--sub_contents-->
+			</div> <!-- end : id : contents -->
+        </div> <!-- end : id : wrap -->
+	</body>
+</html>

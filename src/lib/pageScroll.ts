@@ -65,6 +65,7 @@ export function mountPageScroll() {
       cancelGlide()
   }
   lenis.on('scroll', ScrollTrigger.update)
+  window.addEventListener('portfolio:comparison-grab', cancelGlide)
   gsap.ticker.add(tick)
   document.addEventListener('click', cancelGlide, true)
   window.addEventListener('popstate', cancelGlide)
@@ -74,6 +75,7 @@ export function mountPageScroll() {
     lenis,
     dispose() {
       window.removeEventListener('portfolio:intro-complete', unlock)
+      window.removeEventListener('portfolio:comparison-grab', cancelGlide)
       clearTimeout(viewportTimer)
       window.visualViewport?.removeEventListener('resize', viewportResized)
       gsap.ticker.remove(tick)

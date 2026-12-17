@@ -1,0 +1,134 @@
+<!DOCTYPE HTML>
+<html lang="ko">
+	<head>
+		<title>공용 폼 회원가입</title>
+		<meta charset="utf-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0">
+		<meta name="format-detection" content="telephone=no">
+
+		<link rel="stylesheet" type="text/css" href="../my_board/css/swiper.css">
+		<link rel="stylesheet" type="text/css" href="../my_board/css/common.css">
+		<link rel="stylesheet" type="text/css" href="../my_board/css/default_form.css">
+		
+		<script type="text/javascript" src="../my_board/js/jquery-1.10.2.min.js"></script>
+		<script type="text/javascript" src="../my_board/js/swiper.js"></script>
+		<script type="text/javascript" src="../my_board/js/my_board.js" defer></script>
+
+		<!-- 임시로 넣어둔 코드 -->
+		<style>
+			.in_Layer {max-width: 1200px; margin: 0 auto; padding: 100px 0;}
+
+			@media screen and (max-width: 1200px) {
+				.in_Layer {padding: 100px 3%;}
+			}
+		</style>
+	</head>
+
+	<body>
+		<div id="wrap">
+			<!-- 
+				in_Layer, in-Layer는 프로젝트별로 너비가 다름 
+			-->
+			<div id="contents">
+				<div class="sub_contents">
+					<nav class="in_Layer">
+						<div class="sign-up-steps">
+							<div class="sign-up-step is-active">
+								<p class="sign-up-step__number">1</p>
+								<p class="sign-up-step__text">약관동의</p>
+							</div> <!-- .sign-up-step : end -->
+
+							<div class="sign-up-steps__arrow">
+								<span></span>
+								<span></span>
+							</div> <!-- 화살표 -->
+
+							<div class="sign-up-step">
+								<p class="sign-up-step__number">2</p>
+								<p class="sign-up-step__text">정보입력</p>
+							</div> <!-- .sign-up-step : end -->
+
+							<div class="sign-up-steps__arrow">
+								<span></span>
+								<span></span>
+							</div> <!-- 화살표 -->
+
+							<div class="sign-up-step">
+								<p class="sign-up-step__number">3</p>
+								<p class="sign-up-step__text">가입완료</p>
+							</div> <!-- .sign-up-step : end -->
+						</div> <!-- .sign-up-steps : end -->
+
+						<form class="default-form terms">
+							<div class="terms__all-check">
+								<div class="default-checked">
+									<input type="checkbox" id="terms-all" class="default-checkbox">
+									<label class="terms__label" for="terms-all">전체 동의</label>
+								</div> <!-- .default-checked : end -->
+							</div> <!-- .terms__all-check : end -->
+
+							<ul class="terms__list">
+								<li class="terms__li">
+									<div class="terms__drop">
+										<div class="default-checked">
+											<input type="checkbox" id="terms_0" class="default-checkbox">
+											<label class="terms__label" for="terms_0">이용약관 동의 [필수]</label>
+										</div> <!-- .default-checked : end -->
+										<a href="#self" class="terms__drop-click">
+											<img src="../my_board/images/terms-drop-arrow.png" alt="이용약관 상세 보기" class="terms__drop-arrow">
+										</a>
+									</div> <!-- .terms__drop : end -->
+									<div class="terms__detail">
+										제1조 (목적) <br />
+										본 약관은 주식회사 OOO(이하 '회사')가 제공하는 서비스(“OOO홈페이지”)를 이용함에 있어 회사와 회원의 권리 의무 및 책임사항, 기타 필요한 사항을 규정을 목적으로 합니다.
+										<br /><br />
+										제2조 (용어의 정의)<br />
+										① 이 약관에서 사용하는 용어의 정의는 아래와 같습니다.<br />
+										1. "회원"이라 함은 “회사”의 "서비스"에 접속하여 이 약관에 따라 "회사"와 이용계약을 체결하고 "회사"가 제공하는 "서비스"를 이용하는 고객을 말합니다.<br />
+										2. "회원ID"라 함은 “회원”의 식별과 “회원”의 “서비스” 이용을 위하여 “회원”이 입력 혹은 등록한 이메일 주소를 말합니다.
+										<br /><br />
+										제3조 (용어의 정의)<br />
+										① 이 약관에서 사용하는 용어의 정의는 아래와 같습니다.<br />
+										1. "회원"이라 함은 “회사”의 "서비스"에 접속하여 이 약관에 따라 "회사"와 이용계약을 체결하고 "회사"가 제공하는 "서비스"를 이용하는 고객을 말합니다.<br />
+										2. "회원ID"라 함은 “회원”의 식별과 “회원”의 “서비스” 이용을 위하여 “회원”이 입력 혹은 등록한 이메일 주소를 말합니다.
+									</div>
+								</li> <!-- .terms__li : end -->
+								<li class="terms__li">
+									<div class="terms__drop">
+										<div class="default-checked">
+											<input type="checkbox" id="terms_1" class="default-checkbox">
+											<label class="terms__label" for="terms_1">개인정보취급방침 동의 [필수]</label>
+										</div> <!-- .default-checked : end -->
+										<a href="#self" class="terms__drop-click">
+											<img src="../my_board/images/terms-drop-arrow.png" alt="개인정보취급방침 상세 보기" class="terms__drop-arrow">
+										</a>
+									</div> <!-- .terms__drop : end -->
+									<div class="terms__detail">
+										제1조 (목적) <br />
+										본 약관은 주식회사 OOO(이하 '회사')가 제공하는 서비스(“OOO홈페이지”)를 이용함에 있어 회사와 회원의 권리 의무 및 책임사항, 기타 필요한 사항을 규정을 목적으로 합니다.
+										<br /><br />
+										제2조 (용어의 정의)<br />
+										① 이 약관에서 사용하는 용어의 정의는 아래와 같습니다.<br />
+										1. "회원"이라 함은 “회사”의 "서비스"에 접속하여 이 약관에 따라 "회사"와 이용계약을 체결하고 "회사"가 제공하는 "서비스"를 이용하는 고객을 말합니다.<br />
+										2. "회원ID"라 함은 “회원”의 식별과 “회원”의 “서비스” 이용을 위하여 “회원”이 입력 혹은 등록한 이메일 주소를 말합니다.
+										<br /><br />
+										제3조 (용어의 정의)<br />
+										① 이 약관에서 사용하는 용어의 정의는 아래와 같습니다.<br />
+										1. "회원"이라 함은 “회사”의 "서비스"에 접속하여 이 약관에 따라 "회사"와 이용계약을 체결하고 "회사"가 제공하는 "서비스"를 이용하는 고객을 말합니다.<br />
+										2. "회원ID"라 함은 “회원”의 식별과 “회원”의 “서비스” 이용을 위하여 “회원”이 입력 혹은 등록한 이메일 주소를 말합니다.
+									</div>
+								</li> <!-- .terms__li : end -->
+							</ul> <!-- .terms__list : end -->
+
+							<div class="default-btns">
+								<a href="#self" class="default-button cancel">취소하기</a>
+								<a href="#self" class="default-button success">다음단계</a>
+							</div> <!-- .default-btns : end -->
+						</form> <!-- .default-form : end -->
+					</nav> <!-- .in_Layer : end -->
+				</div> <!--sub_contents-->
+			</div> <!-- end : id : contents -->
+        </div> <!-- end : id : wrap -->
+	</body>
+</html>

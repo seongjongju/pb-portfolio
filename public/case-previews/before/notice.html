@@ -1,0 +1,188 @@
+<!DOCTYPE HTML>
+<html lang="ko">
+	<head>
+		<title>개선 전 로그인</title>
+		<meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+    <script src="../measure.js" defer></script>
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0">
+		<meta name="format-detection" content="telephone=no">
+
+		<link rel="stylesheet" type="text/css" href="../css/swiper.css">
+		<link rel="stylesheet" type="text/css" href="../css/common.css">
+		<link rel="stylesheet" type="text/css" href="../css/board_reaction.css">
+		<link rel="stylesheet" type="text/css" href="../css/contents.css">
+		<link rel="stylesheet" type="text/css" href="../css/main.css">
+
+		<script src="../js/jquery-1.10.2.min.js"></script>
+		<script src="../js/swiper.js"></script>
+		
+		<!-- 임시로 넣어둔 코드 -->
+		<style>
+            html, body { overflow: hidden; }\n            * { }
+			.in_Layer {max-width: 1200px; margin: 0 auto; padding: 100px 0;}
+
+			@media screen and (max-width: 1200px) {
+				.in_Layer {padding: 100px 3%;}
+			}
+		</style>
+	</head>
+
+	<body>
+		<div id="wrap">
+			<!-- 
+				in_Layer, in-Layer는 프로젝트별로 너비가 다름 
+			-->
+			<div id="contents">
+				<div class="sub_contents">
+					<nav class="in_Layer">
+						<div class="dg_wrap">
+							<div class="dg_tabs">
+								<ul class="dg_tab swiper-wrapper">
+									<li class="swiper-slide on2"><a href="#">전체</a></li>
+									<li class="swiper-slide"><a href="#">카테고리 1</a></li>
+									<li class="swiper-slide"><a href="#">카테고리 2</a></li>
+									<li class="swiper-slide"><a href="#">카테고리 3</a></li>
+									<li class="swiper-slide"><a href="#">카테고리 4</a></li>
+									<li class="swiper-slide"><a href="#">카테고리 5</a></li>
+								</ul>
+							</div><!--dg_tabs-->
+						</div><!--dg_wrap-->
+						<script>
+							$(document).ready(function(){
+								var Swindex2 = $('.swiper-slide.on2').index();
+								var mySwiper2 = new Swiper('.dg_tabs', {
+									wrapperClass: 'dg_tab',
+									slidesPerView: 'auto',
+									initialSlide: Swindex2,
+									navigation: {
+										nextEl: '.dg-next',
+										prevEl: '.dg-prev',
+									},
+								});
+							})
+						</script>
+
+						<table class="boardTable">
+							<tr>
+								<th width="8%" class="dis_none">번호</th>
+								<th>제목</th>
+								<th width="15%" class="dis_none">작성자</th>
+								<th width="15%" class="dis_none">작성일</th>
+							</tr>
+
+							<tr>
+								<td class="dis_none">
+									<img src="../images/icon_notice.gif">
+								</td>
+								<td class="left">
+									<img src="../images/blank.gif" id="img_0" align="absmiddle">
+									<a href="#">[공지] 홈페이지 이용 안내</a>
+								</td>
+								<td class="dis_none">관리자</td>
+								<td class="dis_none">2026-12-17</td>
+							</tr>
+
+							<tr>
+								<td class="dis_none">9</td>
+								<td class="left">
+									<img src="../images/blank.gif" id="img_1" align="absmiddle">
+									<a href="#">신규 서비스 이용 안내</a>
+									<img src="../images/icon_new.gif" align="absmiddle">
+								</td>
+								<td class="dis_none">관리자</td>
+								<td class="dis_none">2026-12-17</td>
+							</tr>
+
+							<tr>
+								<td class="dis_none">8</td>
+								<td class="left">
+									<img src="../images/blank.gif" id="img_2" align="absmiddle">
+									<a href="#">서비스 이용 관련 첨부자료 안내</a>
+									<img src="../images/icon_file.png" align="absmiddle">
+									<img src="../images/icon_new.gif" align="absmiddle">
+								</td>
+								<td class="dis_none">관리자</td>
+								<td class="dis_none">2026-12-16</td>
+							</tr>
+
+							<tr>
+								<td class="dis_none">7</td>
+								<td class="left">
+									<img src="../images/blank.gif" id="img_3" align="absmiddle">
+									<a href="#">홈페이지 이용 관련 문의드립니다.</a>
+									<img src="../images/icon_gong.png" align="absmiddle">
+								</td>
+								<td class="dis_none">김테스트</td>
+								<td class="dis_none">2026-12-15</td>
+							</tr>
+
+							<tr>
+								<td class="dis_none">6</td>
+								<td class="left">
+									<img src="../images/blank.gif" id="img_4" align="absmiddle">
+									<a href="#">자주 묻는 질문 및 답변 안내</a>
+									<img src="../images/icon_tail.png" align="absmiddle">
+									<font class="tail_count">(3)</font>
+								</td>
+								<td class="dis_none">관리자</td>
+								<td class="dis_none">2026-12-14</td>
+							</tr>
+
+							<tr>
+								<td class="dis_none">5</td>
+								<td class="left">
+									<img src="../images/blank.gif" id="img_5" align="absmiddle">
+									<a href="#">홈페이지 이용 환경 개선 및 서비스 업데이트에 따른 주요 변경 사항과 이용 시 참고해야 할 사항을 안내드립니다.</a>
+								</td>
+								<td class="dis_none">관리자</td>
+								<td class="dis_none">2026-12-13</td>
+							</tr>
+
+							<tr>
+								<td class="dis_none">4</td>
+								<td class="left">
+									<img src="../images/blank.gif" id="img_6" align="absmiddle">
+									<a href="#">서비스 운영시간 변경 안내</a>
+								</td>
+								<td class="dis_none">관리자</td>
+								<td class="dis_none">2026-12-12</td>
+							</tr>
+
+							<tr>
+								<td class="dis_none">3</td>
+								<td class="left">
+									<img src="../images/blank.gif" id="img_7" align="absmiddle">
+									<a href="#">[안내] 회원가입 및 이용 방법</a>
+								</td>
+								<td class="dis_none">관리자</td>
+								<td class="dis_none">2026-12-11</td>
+							</tr>
+
+							<tr>
+								<td class="dis_none">2</td>
+								<td class="left">
+									<img src="../images/blank.gif" id="img_8" align="absmiddle">
+									<a href="#">홈페이지 정기점검 안내</a>
+								</td>
+								<td class="dis_none">관리자</td>
+								<td class="dis_none">2026-12-10</td>
+							</tr>
+
+							<tr>
+								<td class="dis_none">1</td>
+								<td class="left">
+									<img src="../images/blank.gif" id="img_9" align="absmiddle">
+									<a href="#">홈페이지 오픈 안내</a>
+								</td>
+								<td class="dis_none">관리자</td>
+								<td class="dis_none">2026-12-09</td>
+							</tr>
+						</table>
+					</nav> <!-- .in_Layer : end -->
+				</div> <!--sub_contents-->
+			</div> <!-- end : id : contents -->
+        </div> <!-- end : id : wrap -->
+	</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE HTML>
+<html lang="ko">
+	<head>
+		<title>개선 전 회원가입약관동의</title>
+		<meta charset="utf-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0">
+		<meta name="format-detection" content="telephone=no">
+
+		<link rel="stylesheet" type="text/css" href="../before_board/css/swiper.css">
+		<link rel="stylesheet" type="text/css" href="../before_board/css/common.css">
+		<link rel="stylesheet" type="text/css" href="../before_board/css/board_reaction.css">
+		<link rel="stylesheet" type="text/css" href="../before_board/css/contents.css">
+		<link rel="stylesheet" type="text/css" href="../before_board/css/main.css">
+		
+		<!-- 임시로 넣어둔 코드 -->
+		<style>
+			.in_Layer {max-width: 1200px; margin: 0 auto; padding: 100px 0;}
+
+			@media screen and (max-width: 1200px) {
+				.in_Layer {padding: 100px 3%;}
+			}
+		</style>
+	</head>
+
+	<body>
+		<div id="wrap">
+			<!-- 
+				in_Layer, in-Layer는 프로젝트별로 너비가 다름 
+			-->
+			<div id="contents">
+				<div class="sub_contents">
+					<nav class="in_Layer">
+						<div class="hy_join_Area">
+							<ul class="hy_joinTab">
+								<li><span class="ico_1 on">약관동의</span></li>
+								<li><span class="ico_2">정보입력</span></li>
+								<li><span class="ico_3">가입완료</span></li>
+							</ul><!-- end : class : joinStep_Tab -->
+
+							<form name="register">
+								<div class="hy_editBox" style="margin-top:50px;">
+									<h3 class="h3_JoinTitle">이용약관</h3>
+									<div class="hy_edit_inner">
+										제1조 (목적)<br>
+										본 약관은 서비스 이용에 관한 기본적인 사항을 규정함을 목적으로 합니다.<br><br>
+										제2조 (회원가입)<br>
+										이용자는 서비스에서 정한 가입 절차에 따라 회원가입을 신청할 수 있습니다.<br><br>
+										제3조 (서비스 이용)<br>
+										회원은 이용약관을 준수하여 서비스를 이용해야 합니다.
+									</div>
+								</div>
+
+								<div class="hy_Agree_Div">
+									<span><input id="agree_ok" name="agree" value="Y" type="radio" /><label for="agree_ok">동의함</label></span>
+									<span><input id="agree_no" name="agree" value="N" type="radio" checked /><label for="agree_no">동의안함</label></span>
+								</div>
+
+								<div class="hy_editBox" style="margin-top:50px;">
+									<h3 class="h3_JoinTitle">개인정보취급방침</h3>
+									<div class="hy_edit_inner">
+										1. 개인정보 수집 항목<br>
+										아이디, 비밀번호, 이름, 이메일 등<br><br>
+										2. 개인정보 수집 및 이용 목적<br>
+										회원관리 및 서비스 제공<br><br>
+										3. 개인정보 보유 및 이용 기간<br>
+										회원 탈퇴 시까지 보유하며 관련 법령에 따라 처리합니다.
+									</div>
+								</div>
+
+								<div class="hy_Agree_Div">
+									<span><input id="agree_ok2" name="privacy" value="Y" type="radio" /><label for="agree_ok2">동의함</label></span>
+									<span><input id="agree_no2" name="privacy" value="N" type="radio" checked /><label for="agree_no2">동의안함</label></span>
+								</div>
+
+								<div class="hy_allAgree">
+									<input id="allAgree" name="check_all" type="checkbox" />
+									<label for="allAgree">이용약관, 개인정보취급방침 이용에 <strong>모두 동의</strong>합니다.</label>
+								</div>
+
+								<div class="hy_Btn_C" style="margin-top:48px;">
+									<button class="by_ButtonStyle ok" type="button">확인</button>
+								</div>
+							</form>
+						</div><!-- end : class : hy_join_Area -->
+					</nav> <!-- .in_Layer : end -->
+				</div> <!--sub_contents-->
+			</div> <!-- end : id : contents -->
+        </div> <!-- end : id : wrap -->
+	</body>
+</html>
