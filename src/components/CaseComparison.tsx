@@ -224,6 +224,13 @@ export default function CaseComparison() {
   const [selected, setSelected] = useState(0)
   const [layout, setLayout] = useState(0)
   const [mobile, setMobile] = useState(false)
+  useLayoutEffect(() => {
+    const breakpoint = matchMedia('(max-width: 40rem)')
+    const update = () => setMobile(breakpoint.matches)
+    update()
+    breakpoint.addEventListener('change', update)
+    return () => breakpoint.removeEventListener('change', update)
+  }, [])
   const category = caseComparisons[selected]
   const notice = category.before === 'notice'
   const after = notice ? noticeLayouts[layout].after : category.after

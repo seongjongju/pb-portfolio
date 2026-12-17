@@ -84,6 +84,11 @@
     }
   }
 }
+@media (max-width: 40rem) {
+  .comparison__toolbar > .comparison__options {
+    display: none;
+  }
+}
 
 .comparison__viewport {
   width: 100%;
