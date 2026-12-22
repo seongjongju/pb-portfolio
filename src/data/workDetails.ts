@@ -14,7 +14,8 @@ export const workDetails = [
       'JavaScript ES6를 활용한 사용자 인터랙션 구현',
       'Swiper 슬라이드 및 Splide Auto Scroll 기능 구현',
       'GSAP 기반 인터랙티브 애니메이션 구현',
-      'Lenis 및 GSAP ScrollTrigger를 활용한 스크롤 기반 인터랙션 구현'
+      'Lenis 및 GSAP ScrollTrigger를 활용한 스크롤 기반 인터랙션 구현',
+      '개선된 공용폼 UI 구조 적용'
     ],
     contentStatus: 'confirmed' as const,
   },
