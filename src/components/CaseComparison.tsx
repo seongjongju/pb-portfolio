@@ -6,12 +6,9 @@ import { caseComparisons, noticeLayouts } from '../data/caseComparisons'
 function ComparisonSlider({ before, after, label }: { before: string; after: string; label: string }) {
   const stage = useRef<HTMLDivElement>(null)
   const scrollport = useRef<HTMLDivElement>(null)
-  const scrollbar = useRef<HTMLDivElement>(null)
   const handle = useRef<HTMLButtonElement>(null)
   const [position, setPosition] = useState(0)
   const [height, setHeight] = useState(0)
-  const [scrollable, setScrollable] = useState(false)
-  const [scrollValue, setScrollValue] = useState(0)
   const guide = useId()
 
   useLayoutEffect(() => {
@@ -19,23 +16,6 @@ function ComparisonSlider({ before, after, label }: { before: string; after: str
     const heights = [0, 0]
     const button = handle.current!
     const port = scrollport.current!
-    const canvas = port.querySelector<HTMLElement>('.comparison__canvas')!
-    const syncScrollbar = () => {
-      const viewport = port.clientHeight
-      const remaining = port.scrollHeight - viewport
-      const canScroll = remaining > 1
-      setScrollable(canScroll)
-      setScrollValue(canScroll ? Math.round((port.scrollTop / remaining) * 100) : 0)
-      if (!canScroll) return
-      const thumb = scrollbar.current!
-      const thumbHeight = Math.max(28, (viewport * viewport) / port.scrollHeight)
-      thumb.style.height = `${thumbHeight}px`
-      thumb.style.translate = `0 ${(port.scrollTop / remaining) * (viewport - thumbHeight)}px`
-    }
-    const sizes = new ResizeObserver(syncScrollbar)
-    sizes.observe(port)
-    sizes.observe(canvas)
-    port.addEventListener('scroll', syncScrollbar, { passive: true })
     const scrollInside = (event: WheelEvent) => {
       if (event.ctrlKey || !event.deltaY) return
       const remaining = port.scrollHeight - port.clientHeight - port.scrollTop
@@ -63,8 +43,6 @@ function ComparisonSlider({ before, after, label }: { before: string; after: str
     return () => {
       window.removeEventListener('message', measure)
       port.removeEventListener('wheel', scrollInside)
-      port.removeEventListener('scroll', syncScrollbar)
-      sizes.disconnect()
       window.removeEventListener('wheel', wheel, true)
     }
   }, [])
@@ -88,17 +66,6 @@ function ComparisonSlider({ before, after, label }: { before: string; after: str
     event.preventDefault()
     setPosition(Math.max(0, Math.min(100, next[event.key])))
   }
-  function moveScrollbar(event: PointerEvent<HTMLDivElement>) {
-    const track = event.currentTarget
-    if (!track.hasPointerCapture(event.pointerId)) return
-    const port = scrollport.current!
-    const bounds = track.getBoundingClientRect()
-    const thumbHeight = scrollbar.current!.getBoundingClientRect().height
-    const range = bounds.height - thumbHeight
-    if (range <= 0) return
-    const thumbTop = Math.max(0, Math.min(range, event.clientY - bounds.top - thumbHeight / 2))
-    port.scrollTop = (thumbTop / range) * (port.scrollHeight - port.clientHeight)
-  }
   return (
     <>
       <div
@@ -117,7 +84,7 @@ function ComparisonSlider({ before, after, label }: { before: string; after: str
           className="comparison__scroll"
           role="region"
           aria-label={`${label} 전후 비교 화면`}
-          tabIndex={scrollable ? 0 : -1}
+          tabIndex={0}
         >
           <div className="comparison__controls">
             <div className="comparison__blur" aria-hidden="true" />
@@ -159,40 +126,6 @@ function ComparisonSlider({ before, after, label }: { before: string; after: str
               />
             ))}
           </div>
-        </div>
-        <div
-          className="comparison__scrollbar"
-          data-visible={scrollable}
-          role="scrollbar"
-          aria-label={`${label} 비교 화면 세로 스크롤`}
-          aria-orientation="vertical"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={scrollValue}
-          tabIndex={scrollable ? 0 : -1}
-          onPointerDown={(event) => {
-            if (!event.isPrimary || event.button !== 0) return
-            event.currentTarget.setPointerCapture(event.pointerId)
-            window.dispatchEvent(new Event('portfolio:comparison-grab'))
-            moveScrollbar(event)
-          }}
-          onPointerMove={moveScrollbar}
-          onKeyDown={(event) => {
-            const port = scrollport.current!
-            const steps: Record<string, number> = {
-              ArrowUp: -40,
-              ArrowDown: 40,
-              PageUp: -port.clientHeight,
-              PageDown: port.clientHeight,
-              Home: -port.scrollHeight,
-              End: port.scrollHeight,
-            }
-            if (!(event.key in steps)) return
-            event.preventDefault()
-            port.scrollTop += steps[event.key]
-          }}
-        >
-          <div ref={scrollbar} className="comparison__scrollbar-thumb" />
         </div>
       </div>
       <p id={guide} className="comparison__guide" lang="en">

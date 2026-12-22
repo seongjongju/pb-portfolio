@@ -13,6 +13,12 @@
     background: transparent;
     color: inherit;
     font: inherit;
+    cursor: pointer;
+    transition:
+      color 0.3s ease,
+      background-color 0.3s ease,
+      font-weight 0.3s ease,
+      text-decoration-color 0.3s ease;
   }
 }
 @media (max-width: 60.5rem) {
@@ -63,6 +69,11 @@
     text-decoration: underline;
     text-underline-offset: 0.3em;
   }
+  button:hover {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
 }
 
 .comparison__options {
@@ -73,7 +84,8 @@
     padding-inline: 0.9rem;
     border-radius: 100px;
   }
-  [aria-pressed='true'] {
+  [aria-pressed='true'],
+  button:hover {
     background: var(--color-charcoal);
     color: var(--color-paper);
   }
@@ -131,46 +143,12 @@
   position: absolute;
   inset: 0;
   overflow: hidden auto;
-  scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
   &:focus-visible {
     outline-offset: -3px;
   }
 }
 .comparison__viewport[data-mobile='true'] .comparison__scroll {
-  right: 24px;
-}
-.comparison__scrollbar {
-  position: absolute;
-  z-index: 2;
-  inset-block: 0;
   right: 0;
-  width: 20px;
-  cursor: default;
-  touch-action: none;
-  &::before {
-    content: '';
-    position: absolute;
-    inset-block: 0;
-    left: 6px;
-    width: 8px;
-    background: rgb(0 0 0 / 16%);
-    pointer-events: none;
-  }
-  &[data-visible='false'] {
-    display: none;
-  }
-}
-.comparison__scrollbar-thumb {
-  position: relative;
-  width: 8px;
-  margin-inline: auto;
-  min-height: 28px;
-  border-radius: 999px;
-  background: var(--color-charcoal);
-  box-shadow: inset 0 0 0 1px white;
 }
 .comparison__canvas {
   position: relative;

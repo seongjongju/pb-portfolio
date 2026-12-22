@@ -4,7 +4,6 @@ import HomePage from './pages/HomePage'
 import ProjectPage from './pages/ProjectPage'
 import { useSectionMotion } from './lib/sectionMotion'
 import { mountPageBackground, mountPageScroll } from './lib/pageScroll'
-import PointerCursor from './components/PointerCursor'
 import LoadingScreen from './components/LoadingScreen'
 import { startProjectTransition } from './lib/projectTransition'
 
@@ -247,7 +246,6 @@ export default function App({ intro = false }: { intro?: boolean }) {
           <Route path="/projects/:slug" element={<ProjectPage />} />
           <Route path="*" element={<ProjectPage />} />
         </Routes>
-        <PointerCursor />
       </div>
       {loading && <LoadingScreen onComplete={finishIntro} />}
     </>
