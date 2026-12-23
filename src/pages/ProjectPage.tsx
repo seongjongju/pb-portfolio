@@ -139,7 +139,7 @@ export default function ProjectPage() {
         {project.images.map((picture) => <img className="detail__image" key={picture.src} src={picture.src} alt={picture.alt} loading="lazy" />)}
         {!!project.testAccounts?.some((account) => account.idOrEmail && account.password) && <section className="detail__section" aria-labelledby="detail-account-title">
           <h2 id="detail-account-title" data-wave="title">테스트 계정</h2>
-          {project.testAccounts.map((account) => <TestAccount key={account.label} account={account} />)}
+          {project.testAccounts.map((account) => <TestAccount key={account.label} account={account} showLabel={project.slug !== 'project-admin'} />)}
         </section>}
         <nav className="detail__links" aria-label="프로젝트 링크">
           {project.liveUrl && <MagneticAnchor href={project.liveUrl} target="_blank" rel="noreferrer">Site ↗</MagneticAnchor>}

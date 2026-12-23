@@ -121,8 +121,8 @@ export const projects: Project[] = [
           ? [
               {
                 label: 'Client' as const,
-                idOrEmail: undefined,
-                password: undefined,
+                idOrEmail: 'demo@example.com',
+                password: 'demo123',
                 visitUrl: detail.serviceUrl,
               },
             ]

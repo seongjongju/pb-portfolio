@@ -12,12 +12,6 @@ export const timeline = [
       'PC 전용 레거시 프로젝트의 반응형 전환 및 기존 코드 구조 수정',
     ],
   },
-  {
-    date: '2025.01 ~ 2025.05',
-    title: '슈퍼코딩',
-    subtitle: '풀스택 웹 개발 부트캠프 프론트엔드 파트 이수',
-    details: ['HTML/CSS, JavaScript, React 기반 프론트엔드 핵심 역량 습득 및 프로젝트 진행'],
-  },
   { date: '2022.01.14', title: 'GTQ 그래픽기술자격 1급', details: [] },
   { date: '2021.01.29', title: '컴퓨터활용능력 1급', details: [] },
 ]

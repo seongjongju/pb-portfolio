@@ -436,7 +436,7 @@
   .detail__account {
     padding: 1rem 0;
     border-top: 1px solid currentColor;
-    > div { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; justify-content: space-between; margin-top: 0.6rem; }
+    > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; justify-content: space-between; margin-top: 0.6rem; }
     a { display: inline-block; margin-top: 0.8rem; }
   }
   .detail__copy {
@@ -508,8 +508,36 @@
   }
 }
 @media (max-width: 47.99rem) {
+  .cases__study h3 {
+    font-size: 20px;
+  }
+  .cases__study dt {
+    font-size: 16px;
+  }
+  .cases__study dd {
+    font-size: 14px;
+  }
+  .about__intro {
+    font-size: 1.3rem;
+  }
   .about__skills {
-    font-size: 24px;
+    font-size: 18px;
+  }
+  .about__body > p:not(.about__intro),
+  .about__timeline,
+  .about__skill-groups p {
+    font-size: 14px;
+  }
+  .about__timeline > li > time,
+  .about__timeline > li > strong,
+  .about__timeline > li > p {
+    font-size: 16px;
+  }
+  .about__skill-groups h4 {
+    margin: 0;
+  }
+  .about__skill-groups p {
+    margin-top: 0.75rem;
   }
   .wave-line {
     overflow: clip;
@@ -554,7 +582,22 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0.25rem;
   }
-  .detail__section dl div { grid-template-columns: minmax(0, 1fr); }
+  .detail__facts dt,
+  .detail__section dl dt {
+    font-size: 16px;
+  }
+  .detail__facts dd,
+  .detail__section dl dd,
+  .detail__section p,
+  .detail__section li {
+    font-size: 14px;
+  }
+  .detail__section dl div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .detail__section h3 {
+    font-size: 16px;
+  }
 }
 
 @media (min-width: 48rem) and (max-width: 63.99rem) {
