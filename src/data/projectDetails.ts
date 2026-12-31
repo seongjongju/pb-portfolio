@@ -1,6 +1,92 @@
 import type { ProjectDetail } from '../types/portfolio'
 
 export const projectDetails: ProjectDetail[] = [
+    {
+        id: "space-exploration",
+        title: "우주 항해",
+        tagline: "역방향 스크롤과 3D 천체 관찰로 경험하는 태양계 탐사 웹 서비스",
+        tagEx: "정적인 우주 정보를 이동과 발견의 흐름으로 전달하고자 기획한 개인 개발 프로젝트입니다. 로켓을 따라 천체의 특징과 탐사 역사를 읽고, 3D 관찰 화면에서 천체를 회전·확대하며 살펴볼 수 있도록 구현했습니다.",
+        serviceUrl: "https://spacevoyage.kr/",
+        githubUrl: "",
+        role: "탐사 인터랙션·반응형 UI·3D 관찰·관리자 인증 및 통계 연동 구현",
+        techStack: {
+            frontend: ["Next.js (App Router)", "React", "TypeScript", "CSS"],
+            interaction: ["GSAP (ScrollTrigger)", "Lenis"],
+            graphics: ["Three.js", "React Three Fiber", "Drei"],
+            authentication: ["Auth.js (Google OAuth)"],
+            analytics: ["Google Search Console API", "Cloudflare Web Analytics"],
+            deployment: ["Cloudflare Workers", "OpenNext", "Wrangler"],
+        },
+        features: {
+            "스크롤 탐사": [
+                "브라우저의 스크롤 방향은 유지하고 배경을 양의 Y축으로 이동시켜, 아래로 스크롤할수록 로켓이 우주로 향하는 역방향 탐사 구현",
+                "GSAP ticker에서 Lenis를 갱신하고 ScrollTrigger와 연결해 로켓 이륙·축소, 이동 중 추진 효과, 현재 천체와 거리 HUD를 동기화",
+                "같은 탭의 새로고침에 한해 sessionStorage의 천체·진행률·이야기 위치로 탐사 재개",
+            ],
+            "천체와 이야기": [
+                "천체별 특징·거리 정보와 탐사 역사를 정적 데이터로 관리하고, 이야기 카드에 연도·탐사선·기관·공식 출처 표시",
+                "React Three Fiber Canvas와 OrbitControls로 천체 회전·확대·초기화 및 관찰 지점 설명 제공",
+                "저해상도 텍스처로 먼저 표시한 뒤 화면 크기에 맞는 상세 지도로 교체하고, WebGL·기본 지도 실패 시 2D 설명과 재시도 제공",
+            ],
+            "반응형과 접근성": [
+                "모바일 HUD와 터치 관찰 UI, 화면 높이 변화에 따른 탐사 좌표 재계산, 키보드 탐색 및 동작 줄이기 설정 대응",
+            ],
+            "관리자와 운영": [
+                "Auth.js Google 로그인과 JWT 세션을 사용하고, 이메일 인증 여부·허용 계정을 서버에서 검사해 관리자 화면과 API 접근 제한",
+                "Search Console 검색 노출·클릭·검색어와 Cloudflare 방문·유입·국가·기기·Core Web Vitals를 기간별 조회하는 대시보드 구현",
+                "OpenNext로 Next.js를 Cloudflare Workers에 연결하고, Wrangler의 정적 자산 바인딩과 런타임 Secrets를 사용하는 배포 구성",
+            ],
+        },
+        keyDecisions: [
+            {
+                title: "DOM 탐사 화면과 선택 천체용 Canvas 분리",
+                description: "이야기와 탐사 UI는 DOM으로 제공하고 관찰할 때 선택한 천체의 Canvas를 엽니다. 관찰 중 배경 스크롤을 잠그고 닫을 때 기존 탐사 지점으로 복귀하도록 연결했습니다.",
+            },
+            {
+                title: "콘텐츠 높이를 기준으로 탐사 경로 계산",
+                description: "이야기 카드의 실제 높이를 측정해 스크롤 길이를 구성했습니다. 화면상의 이동 거리와 교육용 천체 거리 데이터를 구분해, 줄바꿈으로 화면 길이가 바뀌어도 거리 정보의 의미를 유지했습니다.",
+            },
+            {
+                title: "로그인과 통계 조회 권한 분리",
+                description: "관리자 로그인은 Google의 기본 프로필 권한을 사용하고, Search Console 조회는 별도의 읽기 전용 OAuth로 처리했습니다. 통계 키와 토큰은 서버에서만 사용하며 클라이언트에 전달하지 않도록 구성했습니다.",
+            },
+        ],
+        troubleshooting: [
+            {
+                problem: "법선 지도 다운로드 후에도 표면 표현이 바뀌지 않는 문제",
+                cause: "법선 지도 없이 먼저 생성된 재질이 기존 셰이더 조합을 유지해, 파일 응답 성공만으로는 GPU 반영을 확인할 수 없었습니다.",
+                solution: "법선 지도 준비 여부를 meshStandardMaterial의 key에 반영해 재질만 다시 생성했습니다. 구체와 카메라는 유지하고, WebGL 텍스처 할당을 검사해 실제 반영 여부를 확인했습니다.",
+            },
+            {
+                problem: "모바일 높이 변화와 줄바꿈에 따른 탐사 위치 어긋남",
+                solution: "표시 영역은 dvh, 콘텐츠 간격은 svh로 나누고 실제 viewport 높이로 배경 이동량과 스크롤 종료점을 함께 계산했습니다. ResizeObserver로 높이 변화를 감지해 ScrollTrigger를 갱신하고, 3D 관찰 중 리사이즈는 천체와 상대 위치를 기준으로 복구했습니다.",
+            },
+            {
+                problem: "Workers 빌드 설정과 런타임 인증 설정의 분리",
+                solution: "Auth.js의 요청별 설정 함수에서 Workers Secrets를 읽도록 구성했습니다. OpenNext 빌드가 복사한 dotenv 내용은 산출물에서 비우고, 인증 설정이 누락되면 관리자 접근을 닫도록 처리했습니다.",
+            },
+            {
+                problem: "통계의 빈 응답·조회 실패·실제 0건을 구분하는 처리",
+                solution: "출처별 요청과 상태를 분리해 미연동·집계 없음·오류·미지원·정상 0건을 각각 표시했습니다. 기간 변경 시 AbortController로 이전 요청을 취소하고, Cloudflare의 지원 필드와 조회 가능 기간을 검사해 일부 데이터만 전체처럼 표시하지 않도록 했습니다.",
+            },
+        ],
+        retrospective: {
+            KeyTakeaways: [
+                {
+                    take: "스크롤 좌표와 콘텐츠 의미를 분리하는 설계",
+                    keyAways: "화면 크기와 줄바꿈이 바뀌면 탐사 경로도 달라집니다. 천체·이야기 ID와 상대 위치를 함께 관리하고, 실제 DOM을 다시 측정해 복원하는 방식의 필요성을 배웠습니다.",
+                },
+                {
+                    take: "3D 자산의 로딩과 렌더링을 별도로 검증",
+                    keyAways: "네트워크 성공과 GPU 반영은 다른 단계임을 확인했습니다. 점진적 텍스처 로딩, 실패 시 2D 대체, 요청 취소와 텍스처 해제를 함께 다루는 경험을 쌓았습니다.",
+                },
+                {
+                    take: "운영 환경의 인증 경계와 통계 상태 처리",
+                    keyAways: "빌드 시점과 Workers 요청 시점의 설정 차이를 이해하고, 로그인·통계 조회 권한을 분리했습니다. 외부 API의 집계 지연과 지원 범위를 UI 상태에 반영하는 방법을 배웠습니다.",
+                },
+            ],
+        },
+    },
     //커피 주문 웹앱
     {
         id: "project_0",

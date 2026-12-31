@@ -15,6 +15,7 @@ import projectThumbnail2 from '../assets/images/projects-thum_2.png'
 import projectThumbnail3 from '../assets/images/projects-thum_3.png'
 import projectThumbnail4 from '../assets/images/projects-thum_4.png'
 import projectThumbnail5 from '../assets/images/projects-thum_5.png'
+import projectThumbnail6 from '../assets/images/projects-thum_6.png'
 
 const workYears = ['2026', '2026', '2026', '2026', '2026', '2025', '2025', '2025']
 const workCategories = [
@@ -39,6 +40,7 @@ const workThumbnails = [
   workThumbnail7,
 ]
 const projectSummaries = [
+  '역방향 스크롤과 3D 천체 관찰로 경험하는 태양계 탐사',
   '나이스페이먼츠 연동 커피 주문 웹앱',
   '제미나이 API 연동 OTT웹 서비스',
   'React 기반 반응형 모바일 청첩장 웹 애플리케이션',
@@ -47,6 +49,7 @@ const projectSummaries = [
   '비둘기 키우기 힐링 게임',
 ]
 const projectThumbnails = [
+  projectThumbnail6,
   projectThumbnail0,
   projectThumbnail1,
   projectThumbnail2,
@@ -80,6 +83,7 @@ export const projects: Project[] = [
   ...projectDetails.map((detail, index) => ({
     id: detail.id,
     slug: [
+      'space-exploration',
       'coffee-order-app',
       'cine-ai',
       'marry-template',
@@ -88,6 +92,7 @@ export const projects: Project[] = [
       'pigeon-life',
     ][index],
     title: [
+      '우주 항해',
       'CoffeeOrderApp',
       'CineAI',
       '모바일 청첩장 템플릿',
@@ -107,7 +112,7 @@ export const projects: Project[] = [
       ? { src: projectThumbnails[index], alt: `${detail.title} 프로젝트 화면` }
       : undefined,
     testAccounts:
-      index === 0
+      detail.id === 'project_0'
         ? [
             {
               label: 'Client' as const,
@@ -117,7 +122,7 @@ export const projects: Project[] = [
             },
             { label: 'Admin' as const, idOrEmail: 'admin', password: '1234', visitUrl: detail.adminUrl },
           ]
-        : index === 4
+        : detail.id === 'project_4'
           ? [
               {
                 label: 'Client' as const,
